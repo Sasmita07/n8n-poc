@@ -57,8 +57,8 @@ The application acts as an orchestration layer between client applications and a
 
 - Execution Logs fetch up to 100 recent n8n execution summaries (`includeData=false`) through the workflow service
 - The dashboard polls execution history every three seconds; it does not receive push-based live events
-- Workflow state tracking
-- In-memory state endpoints (`GET /api/v1/states` & `GET /api/v1/states/:type/:id`) for workflow, webhook, and approval state; these are separate from n8n execution history
+- Persistent gateway workflow state, webhook logs, workflow metadata, and AI retry payloads when `STORAGE_DRIVER=postgres`
+- State endpoints (`GET /api/v1/states` & `GET /api/v1/states/:type/:id`) read gateway records, separately from n8n execution history
 - Health check endpoint
 
 ### Error Handling
@@ -151,17 +151,18 @@ Configure the webhook paths with `N8N_APPROVAL_REQUEST_WEBHOOK_PATH` and `N8N_AP
 
 ## AI Decision Architecture
 
-The dashboard submits business request text to the workflow service. The service calls the configured provider using a server-side key, validates a constrained JSON result, stores status/route metadata in memory, and sends an `ai.decision` event to the configured n8n webhook. n8n can branch on recommendation or risk for advisory routing and review preparation. Business-changing HTTP/database actions must remain behind the Phase 2 human decision workflow. Failed n8n delivery can be retried from the dashboard without another model call. The AI-decision record does not retain the prompt, but creating an approval from the result copies the request and recommendation into the approval body, which is returned by `/api/v1/states`.
+The dashboard submits business request text to the workflow service. The service calls the configured provider using a server-side key, validates a constrained JSON result, stores status/route metadata and the retryable event in configured gateway storage, and sends an `ai.decision` event to the configured n8n webhook. n8n can branch on recommendation or risk for advisory routing and review preparation. Business-changing HTTP/database actions must remain behind the Phase 2 human decision workflow. Failed n8n delivery can be retried from the dashboard without another model call. The AI-decision record does not retain the prompt, but creating an approval from the result copies the request and recommendation into the approval body, which is returned by `/api/v1/states`.
 
 Configure `AI_API_URL`, `AI_API_KEY`, `AI_MODEL`, and `N8N_AI_DECISION_WEBHOOK_PATH`; see [Phase 3 setup](../setup/workflow-setup-api.md#phase-3-ai-decision-integration).
 
 ## POC Limitations
 
-- Workflow records stored by the local automation store are in memory and are lost when the service restarts.
+- PostgreSQL is the Phase 4 durable backend for gateway states/logs/workflow metadata/AI retry events when configured. The `memory` driver remains available for tests and explicitly disposable local runs; it loses data on restart.
+- n8n remains the source of truth for workflow definitions and execution history. `GET /api/v1/logs` fetches recent summaries from n8n; the gateway does not mirror all n8n execution data into its own database.
 - n8n remains responsible for credential storage, workflow execution, SMTP delivery, and scheduling.
 - Conditional branching is supported by passing n8n node definitions and connections; the gateway does not implement branching logic itself.
-- Approval state is held in the in-memory automation store and is lost when the service restarts. The request/email partial-failure path has no dedicated retry control.
-- AI decision event retry data and state are in-memory and are lost on service restart; this POC supports an OpenAI-compatible chat-completions API, not native Anthropic/local adapters or a multi-agent runtime.
+- Approval state survives service restart when PostgreSQL storage is configured. The request/email partial-failure path has no dedicated retry control.
+- AI decision event retry data and state survive restart when PostgreSQL storage is configured; they remain volatile in memory mode. This POC supports an OpenAI-compatible chat-completions API, not a native Anthropic adapter or multi-agent runtime.
 - Approval request bodies (including AI request text copied into AI-originated approvals) are exposed through the unauthenticated states endpoint. Avoid secrets and unnecessary personal data, and do not expose the service publicly. Model output must not directly authorize external actions.
 - Authentication/authorization is not implemented; approver identity in a decision payload is not proof of identity. Do not use this POC for sensitive approvals until authentication and role checks are added.
 - n8n request and decision webhook workflows must be created and activated separately; see [Workflow Setup via API](../setup/workflow-setup-api.md#approval-workflow-integration).

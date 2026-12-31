@@ -14,9 +14,9 @@ const validProviderResponse = {
 };
 
 describe('AI decision routes (/api/v1/ai/decisions)', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.clearAllMocks();
-    resetState();
+    await resetState();
     envConfig.aiApiKey = 'test-provider-key';
     vi.mocked(axios.request).mockResolvedValue({ data: { accepted: true } });
   });

@@ -11,8 +11,15 @@ const route = createRoute({
   summary: 'Get execution state of a specific resource by type and ID',
   request: {
     params: z.object({
-      type: z.string().openapi({ example: 'workflow', description: 'Resource type (e.g. workflow or webhook)' }),
-      id: z.string().openapi({ example: '12345', description: 'Resource ID or path' }),
+      type: z
+        .string()
+        .openapi({
+          example: 'workflow',
+          description: 'Resource type (e.g. workflow or webhook)',
+        }),
+      id: z
+        .string()
+        .openapi({ example: '12345', description: 'Resource ID or path' }),
     }),
   },
   responses: {
@@ -27,8 +34,8 @@ const route = createRoute({
   },
 });
 
-getStateByIdRoute.openapi(route, (c) => {
+getStateByIdRoute.openapi(route, async (c) => {
   const { type, id } = c.req.valid('param');
-  const result = getStateByIdUsecase(type, id);
+  const result = await getStateByIdUsecase(type, id);
   return c.json(result, 200);
 });

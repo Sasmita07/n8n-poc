@@ -102,12 +102,12 @@ Build real n8n workflows and integrate them into the Node.js orchestration layer
 
 #### Gateway State & n8n Execution History
 
-| Method   | Path                       | Description                                |
-| -------- | -------------------------- | ------------------------------------------ |
-| GET      | `/api/v1/states`           | Retrieve in-memory gateway state           |
-| GET      | `/api/v1/states/:type/:id` | Get specific in-memory gateway state       |
-| GET      | `/api/v1/logs`             | Retrieve up to 100 n8n execution summaries |
-| GET/POST | `/webhook/:path`           | Dynamic webhook endpoint                   |
+| Method   | Path                       | Description                                    |
+| -------- | -------------------------- | ---------------------------------------------- |
+| GET      | `/api/v1/states`           | Retrieve gateway state from configured storage |
+| GET      | `/api/v1/states/:type/:id` | Get specific gateway state                     |
+| GET      | `/api/v1/logs`             | Retrieve up to 100 n8n execution summaries     |
+| GET/POST | `/webhook/:path`           | Dynamic webhook endpoint                       |
 
 ### Frontend Features
 
@@ -186,7 +186,7 @@ The setup endpoint is idempotent. It reuses an existing active `send-email` work
 
 - [x] Human approval POC (see [Phase 2](./phase-2-human-in-the-loop-automation.md))
 - [x] Advisory AI triage with a human approval handoff (see [Phase 3](./phase-3-ai-agentic-workflows.md)); this does not generate workflows or authorize actions
-- Persistent database storage (Phase 4)
+- [x] Persistent gateway state storage through PostgreSQL when configured (Phase 4)
 - Authentication and verified approver identity (Phase 5)
 - Push-based WebSocket/SSE monitoring (Phase 7)
 

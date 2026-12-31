@@ -21,6 +21,6 @@ const route = createRoute({
   },
 });
 
-getStatesRoute.openapi(route, (c) => {
-  return c.json(getStatesUsecase(), 200);
+getStatesRoute.openapi(route, async (c) => {
+  return c.json(await getStatesUsecase(), 200);
 });

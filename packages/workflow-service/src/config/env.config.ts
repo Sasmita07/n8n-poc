@@ -18,6 +18,8 @@ dotenv.config();
 export const envConfig = {
   port: Number(process.env.PORT) || 3000,
   nodeEnv: process.env.NODE_ENV || 'development',
+  storageDriver: process.env.STORAGE_DRIVER?.trim() || 'memory',
+  databaseUrl: process.env.DATABASE_URL?.trim(),
   n8nUrl: process.env.N8N_URL || 'http://localhost:5678',
   n8nApiKey: process.env.N8N_API_KEY?.trim(),
   approvalRequestWebhookPath:

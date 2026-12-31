@@ -17,7 +17,7 @@ For local development, configure `packages/workflow-service/.env.development` fr
 
 ```env
 N8N_URL=http://localhost:5678
-N8N_API_KEY=your_api_key
+N8N_API_KEY=your_n8n_user_api_key
 N8N_SMTP_CREDENTIAL_ID=your_n8n_smtp_credential_id
 N8N_SMTP_CREDENTIAL_NAME=SMTP account
 N8N_SMTP_SENDER=noreply@example.com

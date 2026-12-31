@@ -5,12 +5,10 @@ import {
 import { triggerN8nWebhook } from '../../../gateways/external/n8n-client.adapter';
 import { envConfig } from '../../../config/env.config';
 import type { UpdateApprovalDecisionRequestDto } from '../../../types/dto/request/update-approval-decision-request.dto';
+import type { StateModel } from '../../../types/models/state.model';
 import { ApprovalError } from '../approval-error';
 
-function toApprovalResult(
-  approvalId: string,
-  state: ReturnType<typeof getState>,
-) {
+function toApprovalResult(approvalId: string, state: StateModel) {
   return {
     id: approvalId,
     workflowId: state.workflowId ?? '',
@@ -35,7 +33,7 @@ export async function updateApprovalDecisionUsecase(
   payload: UpdateApprovalDecisionRequestDto,
 ) {
   const stateKey = `approval:${approvalId}`;
-  const current = getState(stateKey);
+  const current = await getState(stateKey);
 
   if (!current || current.status === 'not_found') {
     throw new ApprovalError(`Approval ${approvalId} not found`, 404);
@@ -97,7 +95,7 @@ export async function updateApprovalDecisionUsecase(
     updatedAt: new Date(),
   };
 
-  setState(stateKey, updated);
+  await setState(stateKey, updated);
 
   try {
     await triggerN8nWebhook(envConfig.approvalDecisionWebhookPath, 'POST', {
@@ -115,7 +113,7 @@ export async function updateApprovalDecisionUsecase(
   } catch (error: any) {
     const continuationError =
       error?.message || 'Failed to dispatch decision to n8n';
-    setState(stateKey, {
+    await setState(stateKey, {
       continuationStatus: 'failed',
       continuationError,
       updatedAt: new Date(),
@@ -126,7 +124,7 @@ export async function updateApprovalDecisionUsecase(
     );
   }
 
-  const dispatched = setState(stateKey, {
+  const dispatched = await setState(stateKey, {
     continuationStatus: 'dispatched',
     updatedAt: new Date(),
   });

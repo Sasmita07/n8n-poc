@@ -1,3 +1,5 @@
+import { getDatabasePool, isPostgresStorage } from './database.adapter';
+
 export interface AiDecisionEvent {
   event: 'ai.decision';
   decisionId: string;
@@ -12,14 +14,38 @@ export interface AiDecisionEvent {
 
 const aiDecisionEvents = new Map<string, AiDecisionEvent>();
 
-export function storeAiDecisionEvent(event: AiDecisionEvent): void {
+export async function storeAiDecisionEvent(
+  event: AiDecisionEvent,
+): Promise<void> {
+  if (isPostgresStorage()) {
+    await getDatabasePool().query(
+      `INSERT INTO ai_decision_events (decision_id, data, created_at)
+       VALUES ($1, $2::jsonb, $3)
+       ON CONFLICT (decision_id) DO UPDATE
+       SET data = EXCLUDED.data, created_at = EXCLUDED.created_at`,
+      [event.decisionId, JSON.stringify(event), event.createdAt],
+    );
+    return;
+  }
   aiDecisionEvents.set(event.decisionId, event);
 }
 
-export function getAiDecisionEvent(id: string): AiDecisionEvent | undefined {
+export async function getAiDecisionEvent(
+  id: string,
+): Promise<AiDecisionEvent | undefined> {
+  if (isPostgresStorage()) {
+    const result = await getDatabasePool().query<{ data: AiDecisionEvent }>(
+      'SELECT data FROM ai_decision_events WHERE decision_id = $1',
+      [id],
+    );
+    return result.rows[0]?.data;
+  }
   return aiDecisionEvents.get(id);
 }
 
-export function resetAiDecisionEvents(): void {
+export async function resetAiDecisionEvents(): Promise<void> {
+  if (isPostgresStorage()) {
+    await getDatabasePool().query('TRUNCATE ai_decision_events');
+  }
   aiDecisionEvents.clear();
 }

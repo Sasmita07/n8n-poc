@@ -24,13 +24,13 @@ async function dispatchDecision(
 ): Promise<'dispatched' | 'failed'> {
   try {
     await triggerN8nWebhook(envConfig.aiDecisionWebhookPath, 'POST', event);
-    setState(`ai:${event.decisionId}`, {
+    await setState(`ai:${event.decisionId}`, {
       dispatchStatus: 'dispatched',
       error: undefined,
     });
     return 'dispatched';
   } catch {
-    setState(`ai:${event.decisionId}`, {
+    await setState(`ai:${event.decisionId}`, {
       dispatchStatus: 'failed',
       error: 'n8n AI decision webhook unavailable',
     });
@@ -68,8 +68,8 @@ export async function createAiDecisionUsecase(input: {
     createdAt,
   };
 
-  storeAiDecisionEvent(event);
-  setState(`ai:${id}`, {
+  await storeAiDecisionEvent(event);
+  await setState(`ai:${id}`, {
     id,
     type: 'ai-decision',
     status: 'analyzed',
@@ -95,7 +95,7 @@ export async function createAiDecisionUsecase(input: {
 }
 
 export async function retryAiDecisionDispatchUsecase(id: string) {
-  const event = getAiDecisionEvent(id);
+  const event = await getAiDecisionEvent(id);
   if (!event) {
     throw new AiDecisionError(
       'AI decision not found or no longer available',
@@ -103,7 +103,7 @@ export async function retryAiDecisionDispatchUsecase(id: string) {
     );
   }
 
-  const currentState = getState(`ai:${id}`);
+  const currentState = await getState(`ai:${id}`);
   const dispatchStatus =
     currentState.dispatchStatus === 'dispatched'
       ? 'dispatched'

@@ -23,7 +23,11 @@ NODE_ENV=development
 
 # n8n instance configuration
 N8N_URL=http://localhost:5678
-N8N_API_KEY=your_api_key
+N8N_API_KEY=your_n8n_user_api_key
+
+# Phase 4 gateway persistence
+STORAGE_DRIVER=postgres
+DATABASE_URL=postgres://n8n_poc:n8n_poc_dev_only@localhost:5432/n8n_poc
 N8N_APPROVAL_REQUEST_WEBHOOK_PATH=approval-request
 N8N_APPROVAL_DECISION_WEBHOOK_PATH=approval-decision
 N8N_AI_DECISION_WEBHOOK_PATH=ai-decision
@@ -39,7 +43,16 @@ AI_API_KEY=replace_with_your_provider_key
 AI_MODEL=gpt-4o-mini
 ```
 
-The repository includes a ready-to-copy template at `packages/workflow-service/.env.example`. Webhook URLs are built from `N8N_URL` and the configured path. SMTP credentials themselves are stored in n8n; the service environment contains only the credential reference and sender address.
+The repository includes a ready-to-copy template at `packages/workflow-service/.env.example`. The example configures the local PostgreSQL Compose service. For disposable tests or a quick non-durable run, set `STORAGE_DRIVER=memory`; the service warns that this mode loses state on restart. When `STORAGE_DRIVER=postgres` is selected, `DATABASE_URL` is required and startup fails if PostgreSQL or schema migrations are unavailable. Webhook URLs are built from `N8N_URL` and the configured path. SMTP credentials themselves are stored in n8n; the service environment contains only the credential reference and sender address.
+
+Create an API key in the n8n UI (Settings → n8n API) and put that same key in `N8N_API_KEY`. The Compose file does not disable Public API authentication and does not create an API key for you.
+
+For host-run development, start PostgreSQL and n8n before the application:
+
+```bash
+docker-compose up -d postgres n8n
+```
+
 For AI-assisted triage, configure the provider key only in the workflow-service environment and activate the n8n AI decision webhook described in [Phase 3 AI Decision Integration](./workflow-setup-api.md#phase-3-ai-decision-integration).
 
 ---
@@ -60,9 +73,15 @@ For AI-assisted triage, configure the provider key only in the workflow-service 
    ```
 
 3. **Configure Environment Variables**
-   Copy `packages/workflow-service/.env.example` to `packages/workflow-service/.env.development` and set local values. Do not commit the copied file or share its secrets.
+   Copy `packages/workflow-service/.env.example` to `packages/workflow-service/.env.development` and set local values. Do not commit the copied file or share its secrets. The Compose file overrides the database URL for the container network; when running Node directly on your host, the sample uses `localhost:5432`.
 
-4. **Launch Development Servers**
+4. **Start local dependencies**
+
+   ```bash
+   docker-compose up -d postgres n8n
+   ```
+
+5. **Launch Development Servers**
    To start both the workflow-service API (port 3000) and the Vite frontend dashboard (port 5173) concurrently:
    ```bash
    npm run dev
@@ -72,13 +91,13 @@ For AI-assisted triage, configure the provider key only in the workflow-service 
 
 ## Docker Deployment
 
-The Compose stack is a **local development POC only**. It disables n8n authentication; the published n8n and service ports are bound to loopback for local access. Do not remove that restriction or use these settings for production.
+The Compose stack is a **local development POC only**. The published n8n, database, and service ports are bound to loopback for local access. The workflow service still needs a valid n8n Public API key. Do not remove the loopback restriction or use these settings for production.
 
 Before starting Compose, create `packages/workflow-service/.env.development` from `.env.example`. The `node_app` service loads that file. n8n email-node credentials are created and stored in n8n separately; the environment variables alone do not configure the credential required by the generated Send Email node.
 
 The project comes with container support using Docker Compose:
 
-1. **Build and launch services** (n8n & Node app)
+1. **Build and launch services** (n8n, PostgreSQL, and Node app)
 
    ```bash
    docker-compose build
@@ -87,7 +106,10 @@ The project comes with container support using Docker Compose:
 
    This will set up:
    - **n8n service** running at `http://localhost:5678`
+   - **PostgreSQL** on loopback port `5432`, with data in the `workflow_service_storage` volume
    - **Gateway node_app** running at `http://localhost:3000`
+
+The workflow service waits for PostgreSQL health, then applies its versioned schema migration before accepting requests. The migration creates the gateway tables; it cannot backfill records that existed only in process memory before Phase 4. The local Compose PostgreSQL credentials are development-only; change them before any non-local deployment.
 
 2. **Stop services**
    ```bash
@@ -109,10 +131,10 @@ For detailed instructions, see [Email Setup Guide](./email-setup.md).
 ### Quick Start
 
 ```bash
-# Start n8n
-docker-compose up
+# Start n8n and PostgreSQL
+docker-compose up -d n8n postgres
 
-# In another terminal, start the application
+# Start the API and frontend on the host. DATABASE_URL uses localhost:5432.
 npm run dev
 
 # Access dashboard at http://localhost:5173
@@ -127,6 +149,7 @@ npm run dev
 - ✅ npm and Docker installed
 - ✅ All dependencies installed (`npm install`)
 - ✅ `.env` file configured
+- ✅ PostgreSQL configured when `STORAGE_DRIVER=postgres` (or memory mode intentionally selected for disposable testing)
 - ✅ n8n running on port 5678
 - ✅ Workflow service running on port 3000
 - ✅ Frontend accessible on port 5173

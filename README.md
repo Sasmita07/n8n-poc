@@ -8,7 +8,7 @@ It is structured as an npm workspaces monorepo containing a Gateway workflow ser
 
 ## Workspace Structure
 
-- **[packages/workflow-service](./packages/workflow-service)**: Hono TypeScript API service handling REST routing, n8n REST calls, provider calls, and in-memory approval/state records.
+- **[packages/workflow-service](./packages/workflow-service)**: Hono TypeScript API service handling REST routing, n8n/provider calls, and PostgreSQL-backed gateway state.
 - **[packages/frontend](./packages/frontend)**: Vite dashboard for workflows, execution logs, and human approval requests.
 
 ---
@@ -35,13 +35,15 @@ Execute npm install at the monorepo root to configure workspaces:
 npm install
 ```
 
-### 2. Start n8n
+### 2. Start n8n and PostgreSQL
 
-Start a local n8n instance at `http://localhost:5678`. The included Compose setup is for local development only and disables n8n authentication; do not expose it to a public network. See [Setup & Installation](./docs/setup/installation.md).
+Start the local n8n and PostgreSQL dependencies. The included Compose setup is for local development only and binds ports to loopback; a valid n8n Public API key is still required. See [Setup & Installation](./docs/setup/installation.md).
 
 ### 3. Configure Environment
 
-Copy `packages/workflow-service/.env.example` to `packages/workflow-service/.env.development` and configure n8n access, an SMTP credential reference, and (if using AI) an OpenAI-compatible provider. Keep the local file private and uncommitted.
+Copy `packages/workflow-service/.env.example` to `packages/workflow-service/.env.development` and configure n8n access, PostgreSQL, an SMTP credential reference, and (if using AI) an OpenAI-compatible provider. The local Compose stack provides PostgreSQL and stores data in a named volume. Keep the local env file private and uncommitted.
+
+For host-run development, start the local dependencies before the app: `docker-compose up -d postgres n8n`.
 
 ### 4. Run Development Server
 
@@ -51,10 +53,12 @@ To launch both the workflow-service and the Vite frontend dashboard concurrently
 npm run dev
 ```
 
+The service applies its schema migration before listening. For containerized development, `docker-compose up` starts PostgreSQL, n8n, and the service together.
+
 - **Workflow Service**: `http://localhost:3000`
 - **Swagger Documentation**: `http://localhost:3000/docs`
 - **Dashboard Interface**: `http://localhost:5173`
 
 The dashboard's setup actions create standard starter workflows. Before testing approvals, create/activate the `approval-request`, `approval-decision`, and `send-email` integration workflows; for AI Review, also configure an AI provider and activate `ai-decision`. See [Workflow Setup via API](./docs/setup/workflow-setup-api.md).
 
-**Approval semantics:** a linked approval stores the selected workflow ID as a reference. It does not pause, resume, or start that business workflow. Approval and decision each start separate n8n executions, and the `approval-decision` workflow must be configured to perform downstream actions. Approval state is in-memory and this POC does not authenticate users; do not use it for sensitive decisions or expose it publicly.
+**Approval semantics:** a linked approval stores the selected workflow ID as a reference. It does not pause, resume, or start that business workflow. Approval and decision each start separate n8n executions, and the `approval-decision` workflow must be configured to perform downstream actions. Gateway records are PostgreSQL-backed with the sample configuration; n8n remains the source of truth for execution history. The POC does not authenticate users; do not use it for sensitive decisions or expose it publicly.

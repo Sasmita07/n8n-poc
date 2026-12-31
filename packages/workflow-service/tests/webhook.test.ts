@@ -6,9 +6,9 @@ import { resetState } from '../src/gateways/db/automation-store.adapter';
 vi.mock('axios');
 
 describe('Webhook Automation Routes (/webhook/:path)', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.clearAllMocks();
-    resetState();
+    await resetState();
   });
 
   it('GET /webhook/:path - forwards GET request to n8n and returns tracking log', async () => {
@@ -26,13 +26,16 @@ describe('Webhook Automation Routes (/webhook/:path)', () => {
     expect(data.success).toBe(true);
     expect(data.webhook).toBe('automation');
     expect(data.logId).toBeDefined();
-    expect(data.n8nResult).toEqual({ success: true, message: 'Event received' });
+    expect(data.n8nResult).toEqual({
+      success: true,
+      message: 'Event received',
+    });
 
     expect(axios.request).toHaveBeenCalledWith(
       expect.objectContaining({
         method: 'GET',
         url: expect.stringContaining('/webhook/automation'),
-      })
+      }),
     );
   });
 
@@ -61,7 +64,7 @@ describe('Webhook Automation Routes (/webhook/:path)', () => {
         method: 'POST',
         url: expect.stringContaining('/webhook/user-events'),
         data: bodyPayload,
-      })
+      }),
     );
   });
 });

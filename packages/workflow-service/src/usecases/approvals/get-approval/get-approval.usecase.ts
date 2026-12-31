@@ -1,7 +1,7 @@
 import { getState } from '../../../gateways/db/automation-store.adapter';
 
-export function getApprovalUsecase(approvalId: string) {
-  const state = getState(`approval:${approvalId}`);
+export async function getApprovalUsecase(approvalId: string) {
+  const state = await getState(`approval:${approvalId}`);
 
   if (!state || state.status === 'not_found') {
     throw new Error(`Approval ${approvalId} not found`);

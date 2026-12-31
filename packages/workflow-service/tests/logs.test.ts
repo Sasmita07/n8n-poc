@@ -6,9 +6,9 @@ import { resetState } from '../src/gateways/db/automation-store.adapter';
 vi.mock('axios');
 
 describe('Logs Domain Routes (/api/v1/logs)', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.clearAllMocks();
-    resetState();
+    await resetState();
   });
 
   it('GET /api/v1/logs - returns n8n execution history', async () => {

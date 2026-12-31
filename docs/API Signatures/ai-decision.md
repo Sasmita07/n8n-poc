@@ -44,7 +44,7 @@ HTTP `200`:
 
 `recommendation` is `approve`, `reject`, or `needs_review`; `riskLevel` is `low`, `medium`, or `high`. The output is advisory only. Every result requires human review, regardless of the recommendation.
 
-`dispatchStatus` is `failed` if the provider succeeded but the n8n webhook handoff failed. The result remains available in memory for retry.
+`dispatchStatus` is `failed` if the provider succeeded but the n8n webhook handoff failed. The result remains available for retry in the configured gateway store; PostgreSQL preserves it across restarts.
 
 ### Errors
 
@@ -57,8 +57,8 @@ HTTP `200`:
 
 `POST /api/v1/ai/decisions/{id}/retry`
 
-This retries only the n8n webhook handoff using the already validated result. It does not call the model again. A previously dispatched event is not sent again. Decision data is held in memory and is lost when the service restarts.
+This retries only the n8n webhook handoff using the already validated result. It does not call the model again. A previously dispatched event is not sent again. Decision data survives service restarts with PostgreSQL storage; it is volatile when `STORAGE_DRIVER=memory`.
 
 ## Configuration and security
 
-Configure `AI_API_URL`, `AI_API_KEY`, `AI_MODEL`, and `N8N_AI_DECISION_WEBHOOK_PATH` on the workflow-service server. The key must never be supplied by the frontend or included in a request body. Use the `decisionId` as an idempotency key in downstream n8n HTTP/database actions. The AI-decision record does not retain the original request, but creating a Phase 2 approval from the result copies the request and recommendation into the approval body, exposed through the unauthenticated `/api/v1/states` endpoint. Use test data because authentication and durable storage are not implemented.
+Configure `AI_API_URL`, `AI_API_KEY`, `AI_MODEL`, and `N8N_AI_DECISION_WEBHOOK_PATH` on the workflow-service server. The key must never be supplied by the frontend or included in a request body. Use the `decisionId` as an idempotency key in downstream n8n HTTP/database actions. The AI-decision record does not retain the original request, but creating a Phase 2 approval from the result copies the request and recommendation into the approval body, exposed through the unauthenticated `/api/v1/states` endpoint. Use test data because authentication and authorization are not implemented.

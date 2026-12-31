@@ -6,9 +6,9 @@ import { resetState } from '../src/gateways/db/automation-store.adapter';
 vi.mock('axios');
 
 describe('Approval workflow routes (/api/v1/approvals)', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.clearAllMocks();
-    resetState();
+    await resetState();
     vi.mocked(axios.request).mockResolvedValue({ data: { accepted: true } });
   });
 

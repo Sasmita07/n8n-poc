@@ -7,7 +7,7 @@ This reference documents the implemented workflow-creation API. For the dashboar
 - **Method:** `POST`
 - **Path:** `/api/v1/workflows`
 - **Content type:** `application/json`
-- **Behavior:** creates a workflow in n8n and stores a local in-memory copy. n8n is the source used by the workflow-list endpoint.
+- **Behavior:** creates a workflow in n8n and stores a gateway metadata copy in the configured store. n8n remains the source used by the workflow-list endpoint.
 
 The dashboard's **Create Workflow** form uses the setup endpoints for starter webhook and scheduled workflows. This endpoint is for submitting an arbitrary n8n workflow definition.
 
@@ -77,7 +77,7 @@ The service returns `{ success, message, result }`, where `result` is n8n's work
 }
 ```
 
-Use the returned `id` for workflow detail and activation routes. The local service store is in-memory and is not the authoritative workflow list; `GET /api/v1/workflows` queries n8n.
+Use the returned `id` for workflow detail and activation routes. Gateway metadata is persisted when PostgreSQL storage is configured; `GET /api/v1/workflows` still queries n8n as the authoritative workflow list.
 
 ## Related endpoints
 

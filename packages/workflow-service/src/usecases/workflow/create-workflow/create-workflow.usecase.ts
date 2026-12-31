@@ -14,7 +14,7 @@ export async function createWorkflowUsecase(payload: CreateWorkflowRequestDto) {
   console.log('🛠️ Creating n8n workflow:', workflowPayload.name);
 
   const result = await createN8nWorkflow(workflowPayload);
-  storeWorkflow(result.id, result);
+  await storeWorkflow(result.id, result);
 
   return {
     success: true,
