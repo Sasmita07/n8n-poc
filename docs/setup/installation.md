@@ -143,6 +143,21 @@ npm run dev
 
 ---
 
+## Phase 5: Authentication Setup
+
+To enable authentication, set the following in `packages/workflow-service/.env.development`:
+
+```ini
+AUTH_ENABLED=true
+JWT_SECRET=your_jwt_secret
+JWT_ISSUER=your_auth_issuer
+JWT_AUDIENCE=your_auth_audience
+```
+
+For a fresh deployment, remove any existing `AUTH_USERNAME`, `AUTH_PASSWORD`, `AUTH_ROLE`, `AUTH_EMAIL`, and `AUTH_USERS` settings, then restart the service. Open `http://localhost:5173` and complete the **Initial setup** once to create the first `admin` account. Public sign-up is disabled; the admin can invite users from the dashboard **Users** tab and assign explicit roles.
+
+---
+
 ## Verification Checklist
 
 - ✅ Node.js v18+ installed

@@ -15,7 +15,7 @@ export async function corsMiddleware(
   );
   context.header(
     'Access-Control-Allow-Headers',
-    'Content-Type, Authorization, X-N8N-API-KEY',
+    'Content-Type, Authorization, X-N8N-API-KEY, X-API-Key',
   );
   context.header('Access-Control-Max-Age', '86400');
 

@@ -3,6 +3,10 @@ import { createApprovalUsecase } from '../../usecases/approvals/create-approval/
 import { createApprovalRequestSchema } from '../../types/schemas/approvals/request/create-approval-request.schema';
 import { createApprovalResponseSchema } from '../../types/schemas/approvals/response/create-approval-response.schema';
 import { ApprovalError } from '../../usecases/approvals/approval-error';
+import {
+  authEnabled,
+  getAuthIdentity,
+} from '../../middlewares/auth.middleware';
 
 export const createApprovalRoute = new OpenAPIHono();
 
@@ -59,6 +63,10 @@ const route = createRoute({
 createApprovalRoute.openapi(route, async (c) => {
   try {
     const payload = c.req.valid('json') || {};
+    if (authEnabled()) {
+      const identity = getAuthIdentity(c);
+      if (identity?.email) payload.requester = identity.email;
+    }
     const result = await createApprovalUsecase(payload);
     return c.json(result, 200);
   } catch (error: any) {

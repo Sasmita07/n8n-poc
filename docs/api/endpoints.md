@@ -54,7 +54,7 @@ Create an approval request with a workflow/process reference, requester, approve
 }
 ```
 
-Submit the reviewer's decision using `approved` or `rejected`. The assigned approver email must match the request, but this POC does not authenticate the reviewer; matching a string is not proof of identity. A decision is terminal once dispatched; duplicate submissions of the same dispatched decision are idempotent, while changing a resolved decision returns `409`. Only an approved request returns `canContinue: true`. This flag is a state indicator, not proof that the linked business workflow ran. The service sends a decision event to the configured n8n decision webhook. If that handoff fails, the decision remains recorded with `continuationStatus: failed`; repeat the same decision to retry the handoff.
+Submit the reviewer's decision using `approved` or `rejected`. When `AUTH_ENABLED=true`, the assigned approver email must match the authenticated user's verified JWT email and the approver role is enforced server-side. A decision is terminal once dispatched; duplicate submissions of the same dispatched decision are idempotent, while changing a resolved decision returns `409`. Only an approved request returns `canContinue: true`. This flag is a state indicator, not proof that the linked business workflow ran. The service sends a decision event to the configured n8n decision webhook. If that handoff fails, the decision remains recorded with `continuationStatus: failed`; repeat the same decision to retry the handoff.
 
 If the request webhook accepts the event but the subsequent email delivery fails, the approval is marked failed and the create request returns an error. This POC does not provide a separate retry action for request/notification failures; check n8n Executions and the approval state before submitting again to avoid duplicate downstream work.
 
@@ -70,9 +70,9 @@ If the request webhook accepts the event but the subsequent email delivery fails
 
 Configure active n8n webhook workflows for `N8N_APPROVAL_REQUEST_WEBHOOK_PATH` and `N8N_APPROVAL_DECISION_WEBHOOK_PATH` (defaults: `approval-request` and `approval-decision`). The request event has `event: "approval.requested"` and the approval ID/request details. The decision event has `event: "approval.decision"`, the same approval ID, decision, approver, and optional reason. Use the decision event to branch to approved business actions or rejection handling. Use `approvalId` as an idempotency key for external side effects.
 
-These are separate n8n executions, not a suspended execution that resumes. Approval state persists across service restarts when PostgreSQL is configured, and is volatile in memory mode. The service has no API authentication, and matching an email field alone does not establish approver identity. The email does not contain a decision link; use the dashboard to decide.
+These are separate n8n executions, not a suspended execution that resumes. Approval state persists across service restarts when PostgreSQL is configured, and is volatile in memory mode. With `AUTH_ENABLED=true`, `/api/v1` routes require JWT or API-key credentials and RBAC. The dashboard exchanges API credentials for a bearer JWT, and decision approver email is matched against the authenticated JWT identity. The email does not contain a decision link; use the authenticated dashboard to decide.
 
-The approval state includes the request body. It is returned by the unauthenticated `/api/v1/states` endpoint, so do not include sensitive data or expose this POC publicly.
+The approval state includes the request body. When authentication is enabled, `/api/v1/states` requires an authorized bearer/API key. Do not include sensitive data or expose this POC publicly.
 
 ## AI-assisted decision flow
 
@@ -93,6 +93,6 @@ Content-Type: application/json
 
 The result contains `recommendation` (`approve`, `reject`, or `needs_review`), `riskLevel` (`low`, `medium`, or `high`), a summary and rationale, and `humanReviewRequired: true`. `dispatchStatus` is `dispatched` or `failed`. A failed n8n handoff can be retried with `POST /api/v1/ai/decisions/:id/retry`; the model is not called again, and an already-dispatched event is not sent twice. A provider quota/rate-limit response is returned as HTTP `429`; provider credentials, billing, and usage limits are configured separately from a ChatGPT subscription. Decision events are available only in memory and are lost on service restart.
 
-Use the recommendation only to route advisory n8n branches or prepare a human review. It does not approve the Phase 2 request or authorize external side effects. Keep business-changing HTTP/database nodes behind the Phase 2 approval decision. Treat prompts and outputs as untrusted, constrain node credentials in n8n, and avoid sending secrets or unnecessary personal information. The API has no authentication in this POC.
+Use the recommendation only to route advisory n8n branches or prepare a human review. It does not approve the Phase 2 request or authorize external side effects. Keep business-changing HTTP/database nodes behind the Phase 2 approval decision. Treat prompts and outputs as untrusted, constrain node credentials in n8n, and avoid sending secrets or unnecessary personal information. Set `AUTH_ENABLED=true` for protected API and RBAC behavior.
 
 For a complete sample case and expected checkpoints, see [End-to-End Business Flow](../architecture/end-to-end-business-flow.md).

@@ -19,8 +19,14 @@ const statusStyles = {
   failed: 'badge-error',
 };
 
-export function ApprovalDashboard({ initialWorkflow }) {
-  const [form, setForm] = useState(initialForm);
+export function ApprovalDashboard({ initialWorkflow, authRole, authEmail, authSubject }) {
+  const canCreateApproval = !authRole || ['admin', 'operator', 'approver'].includes(authRole);
+  const canDecideApproval = !authRole || ['admin', 'operator', 'approver'].includes(authRole);
+
+  const [form, setForm] = useState(() => ({
+    ...initialForm,
+    requester: authEmail || '',
+  }));
   const [approvals, setApprovals] = useState([]);
   const [workflows, setWorkflows] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -113,7 +119,7 @@ export function ApprovalDashboard({ initialWorkflow }) {
       const response = await updateApprovalDecision(
         approval.id,
         decision,
-        approval.approver,
+        authEmail || approval.approver,
         decision === 'approved' ? 'Approved from dashboard' : 'Rejected from dashboard',
       );
       setMessage(response.message);
@@ -142,54 +148,62 @@ export function ApprovalDashboard({ initialWorkflow }) {
           {error && <div role="alert" className="alert alert-error">{error}</div>}
           {message && <div role="status" className="alert alert-success">{message}</div>}
 
-          <form onSubmit={handleCreate} className="mt-2 grid grid-cols-1 gap-4 md:grid-cols-2">
-            <label className="app-field">
-              <span className="label-text app-label">Created workflow</span>
-              <select name="workflowId" value={form.workflowId} onChange={handleChange} className="select select-bordered app-control" required>
-                <option value="" disabled>
-                  {workflows.length ? 'Select an active business workflow' : 'No active business workflows found'}
-                </option>
-                {workflows.map((workflow) => (
-                  <option key={workflow.id} value={workflow.id}>
-                    {workflow.name} ({workflow.id}){workflow.active ? '' : ' — inactive'}
+          {canCreateApproval && (
+            <form onSubmit={handleCreate} className="mt-2 grid grid-cols-1 gap-4 md:grid-cols-2">
+              <label className="app-field">
+                <span className="label-text app-label">Created workflow</span>
+                <select name="workflowId" value={form.workflowId} onChange={handleChange} className="select select-bordered app-control" required>
+                  <option value="" disabled>
+                    {workflows.length ? 'Select an active business workflow' : 'No active business workflows found'}
                   </option>
-                ))}
-              </select>
-            </label>
-            <label className="app-field">
-              <span className="label-text app-label">Request type</span>
-              <select name="type" value={form.type} onChange={handleChange} className="select select-bordered app-control">
-                <option value="expense">Expense</option>
-                <option value="leave">Leave</option>
-                <option value="purchase">Purchase</option>
-                <option value="general">General</option>
-              </select>
-            </label>
-            <label className="app-field">
-              <span className="label-text app-label">Requester email</span>
-              <input name="requester" type="email" value={form.requester} onChange={handleChange} className="input input-bordered app-control" placeholder="requester@example.com" required />
-            </label>
-            <label className="app-field">
-              <span className="label-text app-label">Approver email</span>
-              <input name="approver" type="email" value={form.approver} onChange={handleChange} className="input input-bordered app-control" placeholder="approver@example.com" required />
-            </label>
-            <label className="app-field md:col-span-2">
-              <span className="label-text app-label">Email subject</span>
-              <input name="subject" value={form.subject} onChange={handleChange} className="input input-bordered app-control" placeholder="Approval required: expense request" required />
-            </label>
-            <label className="app-field md:col-span-2">
-              <span className="label-text app-label">Request details</span>
-              <textarea name="body" value={form.body} onChange={handleChange} className="textarea textarea-bordered app-control min-h-28" placeholder="Describe what needs to be reviewed..." required />
-            </label>
-            <div className="md:col-span-2">
-              <p className="mb-3 text-xs text-amber-200/80">
-                This POC links the request to a workflow ID. It does not pause or resume the selected workflow. Configure the separate approval-decision workflow to branch on the decision and perform the business action.
-              </p>
-              <button type="submit" disabled={submitting} className="btn btn-primary gap-2">
-                <Send size={16} /> {submitting ? 'Sending request…' : 'Send for approval'}
-              </button>
+                  {workflows.map((workflow) => (
+                    <option key={workflow.id} value={workflow.id}>
+                      {workflow.name} ({workflow.id}){workflow.active ? '' : ' — inactive'}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="app-field">
+                <span className="label-text app-label">Request type</span>
+                <select name="type" value={form.type} onChange={handleChange} className="select select-bordered app-control">
+                  <option value="expense">Expense</option>
+                  <option value="leave">Leave</option>
+                  <option value="purchase">Purchase</option>
+                  <option value="general">General</option>
+                </select>
+              </label>
+              <label className="app-field">
+                <span className="label-text app-label">Requester email</span>
+                <input name="requester" type="email" value={form.requester} onChange={handleChange} className="input input-bordered app-control" placeholder="requester@example.com" required />
+              </label>
+              <label className="app-field">
+                <span className="label-text app-label">Approver email</span>
+                <input name="approver" type="email" value={form.approver} onChange={handleChange} className="input input-bordered app-control" placeholder="approver@example.com" required />
+              </label>
+              <label className="app-field md:col-span-2">
+                <span className="label-text app-label">Email subject</span>
+                <input name="subject" value={form.subject} onChange={handleChange} className="input input-bordered app-control" placeholder="Approval required: expense request" required />
+              </label>
+              <label className="app-field md:col-span-2">
+                <span className="label-text app-label">Request details</span>
+                <textarea name="body" value={form.body} onChange={handleChange} className="textarea textarea-bordered app-control min-h-28" placeholder="Describe what needs to be reviewed..." required />
+              </label>
+              <div className="md:col-span-2">
+                <p className="mb-3 text-xs text-amber-200/80">
+                  This POC links the request to a workflow ID. It does not pause or resume the selected workflow. Configure the separate approval-decision workflow to branch on the decision and perform the business action.
+                </p>
+                <button type="submit" disabled={submitting} className="btn btn-primary gap-2">
+                  <Send size={16} /> {submitting ? 'Sending request…' : 'Send for approval'}
+                </button>
+              </div>
+            </form>
+          )}
+
+          {!canCreateApproval && (
+            <div className="mt-4 rounded-xl border border-dashed border-white/15 bg-white/5 p-4 text-center text-sm text-slate-400">
+              You do not have permission to create approval requests.
             </div>
-          </form>
+          )}
         </div>
       </section>
 
@@ -243,7 +257,7 @@ export function ApprovalDashboard({ initialWorkflow }) {
                         <p className="mt-2 text-xs text-error">{approval.continuationError || approval.error}</p>
                       )}
                     </div>
-                    {approval.status === 'pending' && (
+                    {approval.status === 'pending' && canDecideApproval && (
                       <div className="flex shrink-0 gap-2">
                         <button
                           type="button"

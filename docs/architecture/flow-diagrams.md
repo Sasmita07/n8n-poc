@@ -113,7 +113,7 @@ sequenceDiagram
        └─────────────┘         └─────────────┘
 ```
 
-The decision is terminal once dispatched. If n8n handoff fails, the decision remains recorded with `continuationStatus: failed`; the same decision can be retried from the dashboard. Downstream n8n actions should use `approvalId` for idempotency. If the request webhook succeeds but email delivery fails, the create call returns an error and there is no request/email retry control. Approval records are stored in PostgreSQL when configured and include the request body; the unauthenticated `/api/v1/states` route exposes them.
+The decision is terminal once dispatched. If n8n handoff fails, the decision remains recorded with `continuationStatus: failed`; the same decision can be retried from the dashboard. Downstream n8n actions should use `approvalId` for idempotency. If the request webhook succeeds but email delivery fails, the create call returns an error and there is no request/email retry control. Approval records are stored in PostgreSQL when configured and include the request body; with `AUTH_ENABLED=true`, `/api/v1/states` requires an authorized JWT/API key.
 
 `canContinue` describes the recorded approval outcome; it does not itself block or release execution of the selected business workflow.
 
