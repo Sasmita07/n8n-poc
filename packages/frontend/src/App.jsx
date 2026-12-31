@@ -6,14 +6,15 @@ import { ApprovalDashboard } from './components/ApprovalDashboard';
 import { AiAssistant } from './components/AiAssistant';
 import { AuthDialog } from './components/AuthDialog';
 import { UserManagement } from './components/UserManagement';
+import { DashboardOverview } from './components/DashboardOverview';
 import { clearAuthSession, getAuthSession, getServerIdentity, saveAuthSession } from './lib/auth';
 
 const defaultTabForRole = (role, authenticationEnabled = false) => {
-  if (!authenticationEnabled) return 'create';
+  if (!authenticationEnabled) return 'overview';
   if (role === 'viewer') return 'logs';
   if (role === 'approver' ) return 'approvals';
-  if (role === 'operator') return 'list';
-  return 'create';
+  if (role === 'operator') return 'overview';
+  return 'overview';
 };
 
 export default function App() {
@@ -76,10 +77,10 @@ export default function App() {
 
     const allowedTabs =
       session.role === 'admin'
-        ? ['create', 'list', 'logs', 'ai', 'approvals', 'users']
+        ? ['overview', 'create', 'list', 'logs', 'ai', 'approvals', 'users']
         : session.role === 'operator'
-          ? ['create', 'list', 'logs', 'ai', 'approvals']
-          : ['logs', 'approvals'];
+          ? ['overview', 'create', 'list', 'logs', 'ai', 'approvals']
+          : ['overview', 'logs', 'approvals'];
 
     if (!allowedTabs.includes(activeTab)) {
       setActiveTab(defaultTabForRole(session.role, true));
@@ -150,175 +151,149 @@ export default function App() {
         </div>
         <div className="flex items-center gap-2">
           <div className="badge badge-info py-3.5 px-3.5 font-extrabold text-[10px] uppercase tracking-wider">
-            🔐 POC · Phase 5
+            📊 POC · Phase 6
           </div>
           {authenticationEnabled && (session ? (
             <button type="button" onClick={handleSignOut} className="btn btn-sm border-white/10 bg-white/5 text-slate-200">
               {session.role?.toUpperCase()} · Sign out
             </button>
           ) : (
-            <button type="button" onClick={() => setAuthDialogOpen(true)} className="btn btn-sm btn-outline border-white/15 text-slate-200">
+            <button type="button" onClick={() => setAuthDialogOpen(true)} className="btn btn-sm border-white/10 bg-white/5 text-slate-200">
               Sign in
             </button>
           ))}
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="flex-grow max-w-7xl mx-auto w-full px-4 py-8">
-        {/* Tab Navigation */}
-        <div className="tabs tabs-bordered mb-8 flex flex-wrap gap-1 rounded-lg border border-white/10 bg-[#151827] p-2">
-          {canManageWorkflows && (
-            <button
-              className={`tab text-slate-400 hover:text-white ${activeTab === 'create' ? 'tab-active text-white' : ''}`}
-              onClick={() => setActiveTab('create')}
-            >
-              ✨ Create Workflow
-            </button>
-          )}
-          {canManageWorkflows && (
-            <button
-              className={`tab text-slate-400 hover:text-white ${activeTab === 'list' ? 'tab-active text-white' : ''}`}
-              onClick={() => setActiveTab('list')}
-            >
-              📋 Workflows
-            </button>
-          )}
-          {canViewLogs && (
-            <button
-              className={`tab text-slate-400 hover:text-white ${activeTab === 'logs' ? 'tab-active text-white' : ''}`}
-              onClick={() => setActiveTab('logs')}
-            >
-              📊 Execution Logs
-            </button>
-          )}
-          {(!authenticationEnabled || ['admin', 'operator'].includes(role)) ? (
-            <button
-              className={`tab text-slate-400 hover:text-white ${activeTab === 'ai' ? 'tab-active text-white' : ''}`}
-              onClick={() => setActiveTab('ai')}
-            >
-              🤖 AI Review
-            </button>
-          ) : null}
-          {canReviewApprovals && (
-            <button
-              className={`tab text-slate-400 hover:text-white ${activeTab === 'approvals' ? 'tab-active text-white' : ''}`}
-              onClick={() => setActiveTab('approvals')}
-            >
-              ✅ Approvals
-            </button>
-          )}
-          {authenticationEnabled && role === 'admin' && (
-            <button
-              className={`tab text-slate-400 hover:text-white ${activeTab === 'users' ? 'tab-active text-white' : ''}`}
-              onClick={() => setActiveTab('users')}
-            >
-              👥 Users
-            </button>
-          )}
-        </div>
+      {/* Main content */}
+      <div className="flex-1 flex flex-col overflow-hidden md:flex-row">
+        <nav className="flex md:hidden gap-2 overflow-x-auto border-b border-white/5 bg-[#11131f] p-2">
+          <button className="btn btn-sm shrink-0" onClick={() => setActiveTab('overview')}>Overview</button>
+          {canManageWorkflows && <button className="btn btn-sm shrink-0" onClick={() => setActiveTab('create')}>Create</button>}
+          {canManageWorkflows && <button className="btn btn-sm shrink-0" onClick={() => setActiveTab('list')}>Workflows</button>}
+          {canViewLogs && <button className="btn btn-sm shrink-0" onClick={() => setActiveTab('logs')}>Logs</button>}
+          {canReviewApprovals && <button className="btn btn-sm shrink-0" onClick={() => setActiveTab('approvals')}>Approvals</button>}
+          {(!authenticationEnabled || ['admin', 'operator'].includes(role)) && <button className="btn btn-sm shrink-0" onClick={() => setActiveTab('ai')}>AI Review</button>}
+          {role === 'admin' && <button className="btn btn-sm shrink-0" onClick={() => setActiveTab('users')}>Users</button>}
+        </nav>
 
-        {/* Tab Content */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Create Workflow */}
-          {activeTab === 'create' && (
-            <div className="lg:col-span-2">
+        <div className="flex-1 flex flex-col overflow-hidden md:flex-row">
+          <nav className="bg-[#11131f] border-r border-white/5 w-64 p-4 hidden md:flex flex-col">
+            <div className="flex-1">
+              <div className="text-xs font-semibold text-slate-400 uppercase mb-2">Dashboard</div>
+              <button
+                onClick={() => setActiveTab('overview')}
+                className={`flex items-center gap-3 w-full p-2 rounded-md transition-all duration-200 ${
+                  activeTab === 'overview' ? 'bg-white/10 text-white' : 'text-slate-400 hover:bg-white/5'
+                }`}
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h18M3 12h18M3 21h18" />
+                </svg>
+                Overview
+              </button>
+              {canManageWorkflows && <div className="text-xs font-semibold text-slate-400 uppercase mt-4 mb-2">Workflows</div>}
+              {canManageWorkflows && <button
+                onClick={() => setActiveTab('create')}
+                className={`flex items-center gap-3 w-full p-2 rounded-md transition-all duration-200 ${
+                  activeTab === 'create' ? 'bg-white/10 text-white' : 'text-slate-400 hover:bg-white/5'
+                }`}
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                </svg>
+                Create Workflow
+              </button>}
+              {canManageWorkflows && <button
+                onClick={() => setActiveTab('list')}
+                className={`flex items-center gap-3 w-full p-2 rounded-md transition-all duration-200 ${
+                  activeTab === 'list' ? 'bg-white/10 text-white' : 'text-slate-400 hover:bg-white/5'
+                }`}
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16m-7 6h7" />
+                </svg>
+                My Workflows
+              </button>}
+              <div className="text-xs font-semibold text-slate-400 uppercase mt-4 mb-2">Approvals</div>
+              <button
+                onClick={() => setActiveTab('approvals')}
+                className={`flex items-center gap-3 w-full p-2 rounded-md transition-all duration-200 ${
+                  activeTab === 'approvals' ? 'bg-white/10 text-white' : 'text-slate-400 hover:bg-white/5'
+                }`}
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v8m4-4H8" />
+                </svg>
+                Approvals
+              </button>
+              <div className="text-xs font-semibold text-slate-400 uppercase mt-4 mb-2">Logs</div>
+              <button
+                onClick={() => setActiveTab('logs')}
+                className={`flex items-center gap-3 w-full p-2 rounded-md transition-all duration-200 ${
+                  activeTab === 'logs' ? 'bg-white/10 text-white' : 'text-slate-400 hover:bg-white/5'
+                }`}
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 7h18M3 12h18m-7 5h7" />
+                </svg>
+                Execution Logs
+              </button>
+            </div>
+            {(!authenticationEnabled || ['admin', 'operator'].includes(role)) && (
+              <div className="mt-4">
+                <div className="text-xs font-semibold text-slate-400 uppercase mb-2">AI Review</div>
+                <button
+                  onClick={() => setActiveTab('ai')}
+                  className={`flex items-center gap-3 w-full p-2 rounded-md transition-all duration-200 ${activeTab === 'ai' ? 'bg-white/10 text-white' : 'text-slate-400 hover:bg-white/5'}`}
+                >
+                  AI Review
+                </button>
+              </div>
+            )}
+            {role === 'admin' && (
+              <div className="mt-4">
+                <div className="text-xs font-semibold text-slate-400 uppercase mb-2">Admin</div>
+                <button
+                  onClick={() => setActiveTab('users')}
+                  className={`flex items-center gap-3 w-full p-2 rounded-md transition-all duration-200 ${
+                    activeTab === 'users' ? 'bg-white/10 text-white' : 'text-slate-400 hover:bg-white/5'
+                  }`}
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 4h2a2 2 0 012 2v2m-4-4v2a2 2 0 01-2 2H8a2 2 0 01-2-2V6a2 2 0 012-2h2m8 8h2a2 2 0 012 2v2m-4-4v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2m8 0a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2m8 0a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2" />
+                  </svg>
+                  User Management
+                </button>
+              </div>
+            )}
+          </nav>
+
+          <main className="flex-1 p-4 overflow-auto">
+            {activeTab === 'overview' && (
+              <div className="lg:col-span-2">
+                <DashboardOverview onNavigate={setActiveTab} />
+              </div>
+            )}
+            {activeTab === 'create' && (
               <WorkflowForm onWorkflowCreated={handleWorkflowCreated} />
-            </div>
-          )}
-
-          {/* Workflows List */}
-          {activeTab === 'list' && (
-            <div className="lg:col-span-2">
-              <WorkflowList
-                refreshTrigger={refreshTrigger}
-                onRequestApproval={handleRequestApproval}
-              />
-            </div>
-          )}
-
-          {/* Execution Logs */}
-          {activeTab === 'logs' && (
-            <div className="lg:col-span-2">
-              <ExecutionLogs />
-            </div>
-          )}
-
-          {activeTab === 'ai' && (
-            <div className="lg:col-span-2">
-              <AiAssistant onApprovalCreated={handleApprovalCreated} />
-            </div>
-          )}
-
-          {activeTab === 'approvals' && (
-            <div className="lg:col-span-2">
-              <ApprovalDashboard
-                initialWorkflow={approvalWorkflow}
-                authRole={session?.role}
-                authEmail={session?.email}
-                authSubject={session?.subject}
-              />
-            </div>
-          )}
-
-          {/* User Management - Admin Only */}
-          {activeTab === 'users' && role === 'admin' && (
-            <div className="lg:col-span-2">
-              <UserManagement />
-            </div>
-          )}
+            )}
+            {activeTab === 'list' && (
+              <WorkflowList refreshTrigger={refreshTrigger} onRequestApproval={handleRequestApproval} />
+            )}
+            {activeTab === 'logs' && <ExecutionLogs />}
+            {activeTab === 'approvals' && (
+              <ApprovalDashboard onApprovalCreated={handleApprovalCreated} />
+            )}
+            {activeTab === 'ai' && <AiAssistant />}
+            {activeTab === 'users' && role === 'admin' && <UserManagement />}
+          </main>
         </div>
-
-        {/* Quick Stats (Always Visible) */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8">
-          <div className="card bg-gradient-to-br from-blue-900/30 to-blue-800/30 border border-blue-500/20">
-            <div className="card-body">
-              <h3 className="card-title text-sm">Webhooks</h3>
-              <p className="text-2xl font-bold text-blue-400">Ready</p>
-              <p className="text-xs text-slate-400">Real-time triggers enabled</p>
-            </div>
-          </div>
-          <div className="card bg-gradient-to-br from-green-900/30 to-green-800/30 border border-green-500/20">
-            <div className="card-body">
-              <h3 className="card-title text-sm">Email Notifications</h3>
-              <p className="text-2xl font-bold text-green-400">Ready</p>
-              <p className="text-xs text-slate-400">n8n integrated</p>
-            </div>
-          </div>
-          <div className="card bg-gradient-to-br from-purple-900/30 to-purple-800/30 border border-purple-500/20">
-            <div className="card-body">
-              <h3 className="card-title text-sm">Scheduled Tasks</h3>
-              <p className="text-2xl font-bold text-purple-400">Ready</p>
-              <p className="text-xs text-slate-400">Cron-based execution</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Documentation Link */}
-        <div className="mt-8 p-4 bg-amber-900/20 border border-amber-500/30 rounded-lg">
-          <p className="text-sm text-amber-100">
-            📖 <strong>Full API documentation</strong> available at{' '}
-            <a href="http://localhost:3000/docs" target="_blank" rel="noreferrer" className="link link-warning">
-              Swagger UI
-            </a>
-          </p>
-        </div>
-      </main>
-
-      {/* Footer */}
-      <footer className="bg-[#11131f] border-t border-white/5 text-center py-6 px-4 text-[10px] text-slate-500">
-        <p>&copy; 2026 n8n Orchestrator Monorepo | Phase 5: JWT, API key, OAuth-style, and RBAC authentication POC</p>
+      </div>
+      {/* Footer branding */}
+      <footer className="bg-[#11131f] border-t border-white/5 p-4 text-center text-xs text-slate-400">
+        <p>&copy; 2026 n8n Orchestrator Monorepo | Phase 6: Workflow dashboard, monitoring, approvals, and RBAC POC</p>
       </footer>
-
-      {/* Auth Dialog (if applicable) */}
-      {authDialogOpen && (
-        <AuthDialog
-          open={authDialogOpen}
-          onClose={() => setAuthDialogOpen(false)}
-          onAuthenticated={(nextSession) => setSession(nextSession)}
-          setupRequired={setupRequired}
-        />
-      )}
     </div>
   );
 }

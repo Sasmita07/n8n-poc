@@ -405,7 +405,8 @@ authRouter.post('/api/v1/auth/signup', async (c) => {
   return c.json(
     {
       success: false,
-      error: 'Public sign-up is disabled. Ask an administrator for an invitation.',
+      error:
+        'Public sign-up is disabled. Ask an administrator for an invitation.',
     },
     403,
   );
@@ -419,11 +420,27 @@ authRouter.get('/api/v1/auth/users', (c) => {
     return c.json({ success: false, error: 'Admin role required' }, 403);
   }
 
-  const users = new Map<string, { username: string; email?: string; role: AuthRole; source: 'environment' | 'invitation' }>();
+  const users = new Map<
+    string,
+    {
+      username: string;
+      email?: string;
+      role: AuthRole;
+      source: 'environment' | 'invitation';
+    }
+  >();
 
-  for (const entry of process.env.AUTH_USERS?.split(',').map((value) => value.trim()).filter(Boolean) || []) {
+  for (const entry of process.env.AUTH_USERS?.split(',')
+    .map((value) => value.trim())
+    .filter(Boolean) || []) {
     const [username, , role, email] = entry.split(':');
-    if (username) users.set(username, { username, email: email || undefined, role: normalizeRole(role), source: 'environment' });
+    if (username)
+      users.set(username, {
+        username,
+        email: email || undefined,
+        role: normalizeRole(role),
+        source: 'environment',
+      });
   }
 
   const fallbackUsername = process.env.AUTH_USERNAME?.trim();
@@ -456,10 +473,22 @@ authRouter.post('/api/v1/auth/users/invite', async (c) => {
 
   const parsed = inviteSchema.safeParse(await c.req.json().catch(() => ({})));
   if (!parsed.success) {
-    return c.json({ success: false, error: 'Username, password, email, and role are required' }, 400);
+    return c.json(
+      {
+        success: false,
+        error: 'Username, password, email, and role are required',
+      },
+      400,
+    );
   }
-  if (bootstrapUsers.has(parsed.data.username) || getLoginUser(parsed.data.username)) {
-    return c.json({ success: false, error: 'Username is already registered' }, 409);
+  if (
+    bootstrapUsers.has(parsed.data.username) ||
+    getLoginUser(parsed.data.username)
+  ) {
+    return c.json(
+      { success: false, error: 'Username is already registered' },
+      409,
+    );
   }
 
   const { hash, salt } = hashPassword(parsed.data.password);
