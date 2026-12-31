@@ -8,7 +8,7 @@ The dashboard and service create/list/activate basic webhook and schedule workfl
 
 ## Phase 2 — Human-in-the-Loop Automation: POC Implemented
 
-The dashboard creates approval records, sends notifications, and dispatches approved/rejected events to a separate n8n decision workflow. The selected business workflow ID is a correlation reference only; this design does not pause or resume a single n8n execution. Approval state uses PostgreSQL when configured; reviewer identity is not authenticated. See [Phase 2 setup and limitations](../setup/workflow-setup-api.md#approval-workflow-integration) and [Phase 2 issue](../../issues/phase-2-human-in-the-loop-automation.md).
+The dashboard creates approval records, sends notifications, and dispatches approved/rejected events to a separate n8n decision workflow. The selected business workflow ID is a correlation reference only; this design does not pause or resume a single n8n execution. Approval state uses PostgreSQL when configured; when authentication is enabled, reviewer identity is verified by JWT and server-side RBAC. See [Phase 2 setup and limitations](../setup/workflow-setup-api.md#approval-workflow-integration) and [Phase 2 issue](../../issues/phase-2-human-in-the-loop-automation.md).
 
 ## Phase 3 — AI-Assisted Triage: POC Implemented
 
@@ -18,13 +18,13 @@ A server-configured OpenAI-compatible chat-completions provider returns a valida
 
 PostgreSQL persists gateway states, webhook operation logs, workflow metadata, and retryable AI events when configured. n8n remains the source of truth for workflow execution history. Production retention, backup/recovery, access control, and sensitive-data policies remain follow-up work. See [Phase 4 issue](../../issues/phase-4-persistent-storage.md).
 
-## Phase 5 — Authentication & Authorization: Planned
+## Phase 5 — Authentication & Authorization: POC Implemented
 
-Add authenticated users, role checks, and server-verified approver identity before relying on approvals for sensitive actions. See [Phase 5 issue](../../issues/phase-5-authentication.md).
+JWT and API-key authentication, OAuth-style bearer exchange, server-side RBAC, verified identity endpoints, dashboard sessions, first-admin setup, and admin-controlled invitations are implemented. TLS, refresh flows, and external identity-provider integration remain production follow-up work. See [Phase 5 issue](../../issues/phase-5-authentication.md).
 
 ## Phase 6 — Dashboard: POC Implemented
 
-The dashboard provides workflow setup/listing, execution summaries, AI Review, and Approvals. Production UX, authorization, error recovery, and durable history remain follow-up work. See [Phase 6 issue](../../issues/phase-6-dashboard.md).
+The dashboard provides workflow setup/listing, execution summaries, AI Review, Approvals, username/password sign-in, initial-admin setup, and admin-controlled invitations. Production UX, refresh-token handling, error recovery, and durable history remain follow-up work. See [Phase 6 issue](../../issues/phase-6-dashboard.md).
 
 ## Phase 7 — Real-Time Monitoring: Planned
 
@@ -60,7 +60,7 @@ See [Phase 14 issue](../../issues/phase-14-multi-tenant-support.md).
 
 ## Production Readiness Priorities
 
-1. Authentication, authorization, and verified approver identity for persisted records.
+1. Replace POC environment users and local JWT configuration with a managed identity provider, refresh-token flow, and durable user accounts.
 2. Production database credential management, backup/recovery, retention, and audit policies.
 3. Secure deployment configuration and managed secrets.
 4. A true approval-gated execution design if business workflows must pause until a decision.

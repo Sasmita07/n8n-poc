@@ -98,8 +98,7 @@ Request and decision events start separate n8n executions; they do not resume on
 ## Known POC limitations and failure handling
 
 - Approval, AI retry, and gateway state are in process memory and are lost when the workflow service restarts.
-- The service has no authentication. The dashboard submits the stored approver email as the decision actor; this does not prove that the reviewer owns that address.
-- Approval request bodies are exposed through the unauthenticated `/api/v1/states` endpoint. When an AI result is turned into an approval, its request and recommendation are copied into that approval body. Do not submit secrets or sensitive personal data, and do not expose this service publicly.
+- Approval request bodies are protected through `/api/v1/states` when authentication is enabled. Without authentication mode, use test data only and do not expose this POC publicly. AI-originated approvals copy the request and recommendation into the approval body.
 - If the request webhook succeeds but email delivery fails, the create call returns an error and there is no dedicated notification retry control. Check n8n Executions and approval state before trying again to avoid duplicate work.
 - A failed decision handoff remains recorded and can be retried by resubmitting the same decision. Downstream workflows should be idempotent because network failures can make delivery outcomes ambiguous.
 - The generated integration webhook workflows are starter receivers. Add and test the n8n branches/actions required by the business process.

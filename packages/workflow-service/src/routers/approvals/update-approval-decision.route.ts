@@ -3,6 +3,10 @@ import { updateApprovalDecisionUsecase } from '../../usecases/approvals/update-a
 import { updateApprovalDecisionRequestSchema } from '../../types/schemas/approvals/request/update-approval-decision-request.schema';
 import { updateApprovalDecisionResponseSchema } from '../../types/schemas/approvals/response/update-approval-decision-response.schema';
 import { ApprovalError } from '../../usecases/approvals/approval-error';
+import {
+  authEnabled,
+  getAuthIdentity,
+} from '../../middlewares/auth.middleware';
 
 export const updateApprovalDecisionRoute = new OpenAPIHono();
 
@@ -44,23 +48,43 @@ const route = createRoute({
       description: 'Approval decision update error',
     },
     400: {
-      content: { 'application/json': { schema: z.object({ success: z.boolean(), error: z.string() }) } },
+      content: {
+        'application/json': {
+          schema: z.object({ success: z.boolean(), error: z.string() }),
+        },
+      },
       description: 'Invalid decision',
     },
     403: {
-      content: { 'application/json': { schema: z.object({ success: z.boolean(), error: z.string() }) } },
+      content: {
+        'application/json': {
+          schema: z.object({ success: z.boolean(), error: z.string() }),
+        },
+      },
       description: 'Decision approver mismatch',
     },
     404: {
-      content: { 'application/json': { schema: z.object({ success: z.boolean(), error: z.string() }) } },
+      content: {
+        'application/json': {
+          schema: z.object({ success: z.boolean(), error: z.string() }),
+        },
+      },
       description: 'Approval request not found',
     },
     409: {
-      content: { 'application/json': { schema: z.object({ success: z.boolean(), error: z.string() }) } },
+      content: {
+        'application/json': {
+          schema: z.object({ success: z.boolean(), error: z.string() }),
+        },
+      },
       description: 'Approval has already been resolved',
     },
     502: {
-      content: { 'application/json': { schema: z.object({ success: z.boolean(), error: z.string() }) } },
+      content: {
+        'application/json': {
+          schema: z.object({ success: z.boolean(), error: z.string() }),
+        },
+      },
       description: 'Decision was recorded but could not be dispatched to n8n',
     },
   },
@@ -70,6 +94,21 @@ updateApprovalDecisionRoute.openapi(route, async (c) => {
   try {
     const { approvalId } = c.req.valid('param');
     const payload = c.req.valid('json') || {};
+    if (authEnabled()) {
+      const identity = getAuthIdentity(c);
+      if (identity?.email) {
+        if (!payload.approver) payload.approver = identity.email;
+        if (payload.approver.toLowerCase() !== identity.email.toLowerCase()) {
+          return c.json(
+            {
+              success: false,
+              error: 'Decision approver does not match the authenticated user',
+            },
+            403,
+          );
+        }
+      }
+    }
     const result = await updateApprovalDecisionUsecase(approvalId, payload);
     return c.json(result, 200);
   } catch (error: any) {

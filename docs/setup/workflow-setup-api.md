@@ -200,13 +200,16 @@ The decision workflow is a new n8n execution triggered by the decision event; th
 
 ### End-to-end dashboard test
 
-1. Activate the email workflow and both approval webhook workflows.
-2. Start the workflow service and frontend.
-3. In the dashboard's **Approvals** tab, submit a test request using a monitored approver address.
-4. Confirm the request appears as pending and the approver receives the email.
-5. Approve or reject from the dashboard; confirm the decision workflow execution in n8n and the updated handoff status in the dashboard.
+1. Complete **Initial setup** to create the first `admin` account.
+2. Activate the email workflow and both approval webhook workflows.
+3. Start the workflow service and frontend.
+4. Sign in and open the **Users** tab if testing multiple roles.
+5. Invite `operator`, `approver`, or `viewer` accounts as needed; public sign-up is disabled.
+6. In the **Approvals** tab, submit a test request using the assigned approver address.
+7. Confirm the request appears pending and the approver receives the email.
+8. Sign in as that approver, approve or reject, and verify the n8n decision execution and dashboard status.
 
-> Approval records use PostgreSQL when configured (or volatile memory mode for tests). The POC does not authenticate dashboard users or prove the approver's identity. Use test data only until authentication/authorization and production data policies are implemented.
+> Approval records use PostgreSQL when configured and volatile memory mode otherwise. When authentication is enabled, `/api/v1/states` and approval actions require JWT/API-key credentials and RBAC. The decision approver identity is matched to the authenticated email; use test identities only.
 
 If the request webhook accepts an event but the email workflow fails, the approval record is marked failed and the create endpoint returns an error. There is no dedicated retry for this partial request/email failure; inspect n8n Executions and the approval state before retrying. Decision-webhook failures, by contrast, can be retried by repeating the same decision.
 
@@ -273,7 +276,7 @@ The same flow is available at `POST /api/v1/ai/decisions` and `POST /api/v1/ai/d
 }
 ```
 
-Decision retry data and status survive service restarts with PostgreSQL storage and are volatile in memory mode. This POC has no API authentication and no provider-specific native Anthropic adapter. Approval creation copies the AI request/recommendation into the approval body, which is returned by the unauthenticated states endpoint. Avoid sending secrets or unnecessary personal data, and do not expose the service publicly.
+Decision retry data and status survive service restarts with PostgreSQL storage and are volatile in memory mode. With `AUTH_ENABLED=true`, API and state routes require JWT/API-key credentials and RBAC. Approval creation copies the AI request/recommendation into the approval body and binds requester/approver identity to verified JWT claims. Avoid secrets and unnecessary personal data, and do not expose the service publicly.
 
 ## What Gets Created
 
@@ -350,4 +353,4 @@ After setup:
 4. Set up conditional logic by adding nodes to workflows
 5. Configure scheduled execution for automation
 
-For more details, see [Phase 1: Real n8n Workflows](../../issues/phase-1-real-n8n-workflows.md) or the [End-to-End Business Flow](../architecture/end-to-end-business-flow.md).
+For more details, see [Phase 1: Real n8n Workflows](../../issues/phase-1-real-n8n-workflows.md) or the [End-to-End Business Flow](../architecture/end-to-end-business-flow.md)

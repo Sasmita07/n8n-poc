@@ -13,12 +13,16 @@ import { emailRouter } from './routers/email/email.router';
 import { setupRouter } from './routers/setup/setup.router';
 import { approvalsRouter } from './routers/approvals/approvals.router';
 import { aiRouter } from './routers/ai/ai.router';
+import { authRouter } from './routers/auth/auth.router';
+import { authMiddleware, rbacMiddleware } from './middlewares/auth.middleware';
 
 export const app = new OpenAPIHono();
 
 // Global Middlewares
 app.use('*', corsMiddleware);
 app.use('*', loggerMiddleware);
+app.use('/api/v1/*', authMiddleware);
+app.use('/api/v1/*', rbacMiddleware);
 
 // Root Service Info Route
 app.get('/', (c) => {
@@ -41,6 +45,7 @@ app.route('/', emailRouter);
 app.route('/', approvalsRouter);
 app.route('/', aiRouter);
 app.route('/', setupRouter);
+app.route('/', authRouter);
 
 // OpenAPI Spec Endpoint
 app.doc('/doc', {

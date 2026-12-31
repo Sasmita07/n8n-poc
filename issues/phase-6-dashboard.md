@@ -2,7 +2,7 @@
 
 ## Status
 
-✅ **POC DELIVERED** — The current dashboard includes workflow setup/listing, n8n execution summaries, AI Review, and Approvals. Authentication, durable audit history, and production operational controls remain follow-up work.
+✅ **POC DELIVERED** — The dashboard includes workflow setup/listing, n8n execution summaries, AI Review, Approvals, username/password sign-in, initial-admin setup, and admin-controlled invitations. Durable audit history and production operational controls remain follow-up work.
 
 ## Summary
 

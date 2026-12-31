@@ -1,116 +1,92 @@
+import { getAuthHeaders, notifyAuthenticationRequired } from '../lib/auth';
+
 /**
  * Custom hook for workflow API interactions
  */
 export function useWorkflowApi() {
   const baseUrl = 'http://localhost:3000/api/v1';
 
-  const createWorkflow = async (workflowData) => {
-    const response = await fetch(`${baseUrl}/workflows`, {
+  const request = async (path, options = {}) => {
+    const response = await fetch(`${baseUrl}${path}`, {
+      ...options,
+      headers: {
+        ...getAuthHeaders(options.body ? 'application/json' : undefined),
+        ...options.headers,
+      },
+    });
+
+    if (response.status === 401) {
+      notifyAuthenticationRequired();
+    }
+
+    let data;
+    try {
+      data = await response.json();
+    } catch {
+      data = null;
+    }
+
+    if (!response.ok) {
+      throw new Error(
+        data?.error ||
+          data?.error_description ||
+          `Request failed (${response.status})`,
+      );
+    }
+    return data;
+  };
+
+  const createWorkflow = async (workflowData) =>
+    request('/workflows', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(workflowData),
     });
-    if (!response.ok) throw new Error('Failed to create workflow');
-    return response.json();
-  };
 
-  const listWorkflows = async () => {
-    const response = await fetch(`${baseUrl}/workflows`);
-    if (!response.ok) throw new Error('Failed to fetch workflows');
-    return response.json();
-  };
+  const listWorkflows = async () => request('/workflows');
 
-  const getWorkflow = async (workflowId) => {
-    const response = await fetch(`${baseUrl}/workflows/${workflowId}`);
-    if (!response.ok) throw new Error('Failed to fetch workflow');
-    return response.json();
-  };
+  const getWorkflow = async (workflowId) =>
+    request(`/workflows/${encodeURIComponent(workflowId)}`);
 
-  const activateWorkflow = async (workflowId) => {
-    const response = await fetch(
-      `${baseUrl}/workflows/${workflowId}/activate`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ data: { versionId: 'v1.0.0' } }),
-      },
-    );
-    if (!response.ok) throw new Error('Failed to activate workflow');
-    return response.json();
-  };
-
-  const setupEmailWorkflow = async () => {
-    const response = await fetch(`${baseUrl}/setup/email-workflow`, {
+  const activateWorkflow = async (workflowId) =>
+    request(`/workflows/${encodeURIComponent(workflowId)}/activate`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ data: { versionId: 'v1.0.0' } }),
     });
-    if (!response.ok) throw new Error('Failed to create email workflow');
-    return response.json();
-  };
 
-  const setupWebhookWorkflow = async (name) => {
-    const response = await fetch(`${baseUrl}/setup/webhook-workflow`, {
+  const setupEmailWorkflow = async () =>
+    request('/setup/email-workflow', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({}),
+    });
+
+  const setupWebhookWorkflow = async (name) =>
+    request('/setup/webhook-workflow', {
+      method: 'POST',
       body: JSON.stringify({ name }),
     });
-    const data = await response.json();
-    if (!response.ok)
-      throw new Error(data.error || 'Failed to create webhook workflow');
-    return data;
-  };
 
-  const setupScheduledWorkflow = async (name, intervalMinutes) => {
-    const response = await fetch(`${baseUrl}/setup/scheduled-workflow`, {
+  const setupScheduledWorkflow = async (name, intervalMinutes) =>
+    request('/setup/scheduled-workflow', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name, intervalMinutes }),
     });
-    const data = await response.json();
-    if (!response.ok)
-      throw new Error(data.error || 'Failed to create scheduled workflow');
-    return data;
-  };
 
-  const sendEmail = async (emailData) => {
-    const response = await fetch(`${baseUrl}/emails`, {
+  const sendEmail = async (emailData) =>
+    request('/emails', { method: 'POST', body: JSON.stringify(emailData) });
+
+  const getStates = async () => request('/logs');
+
+  const getState = async (type, id) =>
+    request(`/states/${encodeURIComponent(type)}/${encodeURIComponent(id)}`);
+
+  const createApproval = async (approvalData) =>
+    request('/approvals', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(emailData),
-    });
-    if (!response.ok) throw new Error('Failed to send email');
-    return response.json();
-  };
-
-  const getStates = async () => {
-    const response = await fetch(`${baseUrl}/logs`);
-    if (!response.ok) throw new Error('Failed to fetch logs');
-    return response.json();
-  };
-
-  const getState = async (type, id) => {
-    const response = await fetch(`${baseUrl}/states/${type}/${id}`);
-    if (!response.ok) throw new Error('Failed to fetch state');
-    return response.json();
-  };
-
-  const createApproval = async (approvalData) => {
-    const response = await fetch(`${baseUrl}/approvals`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(approvalData),
     });
-    const data = await response.json();
-    if (!response.ok)
-      throw new Error(data.error || 'Failed to create approval request');
-    return data;
-  };
 
   const getApprovals = async () => {
-    const response = await fetch(`${baseUrl}/states`);
-    const data = await response.json();
-    if (!response.ok)
-      throw new Error(data.error || 'Failed to fetch approval requests');
+    const data = await request('/states');
     return Object.entries(data.states || {})
       .filter(([key]) => key.startsWith('approval:'))
       .map(([key, state]) => ({
@@ -129,39 +105,25 @@ export function useWorkflowApi() {
     decision,
     approver,
     reason,
-  ) => {
-    const response = await fetch(
-      `${baseUrl}/approvals/${encodeURIComponent(approvalId)}/decision`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ decision, approver, reason }),
-      },
-    );
-    const data = await response.json();
-    if (!response.ok)
-      throw new Error(data.error || 'Failed to record approval decision');
-    return data;
-  };
+  ) =>
+    request(`/approvals/${encodeURIComponent(approvalId)}/decision`, {
+      method: 'POST',
+      body: JSON.stringify({ decision, approver, reason }),
+    });
 
   const analyzeAiDecision = async (decisionData) => {
-    const response = await fetch(`${baseUrl}/ai/decisions`, {
+    const data = await request('/ai/decisions', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(decisionData),
     });
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || 'AI analysis failed');
     return data.result;
   };
 
   const retryAiDecision = async (decisionId) => {
-    const response = await fetch(
-      `${baseUrl}/ai/decisions/${encodeURIComponent(decisionId)}/retry`,
-      { method: 'POST', headers: { 'Content-Type': 'application/json' } },
+    const data = await request(
+      `/ai/decisions/${encodeURIComponent(decisionId)}/retry`,
+      { method: 'POST', body: '{}' },
     );
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || 'AI handoff retry failed');
     return data.result;
   };
 

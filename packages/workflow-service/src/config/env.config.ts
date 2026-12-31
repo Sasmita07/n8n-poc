@@ -38,4 +38,10 @@ export const envConfig = {
   n8nSmtpCredentialName:
     process.env.N8N_SMTP_CREDENTIAL_NAME?.trim() || 'SMTP account',
   n8nSmtpSender: process.env.N8N_SMTP_SENDER?.trim() || 'noreply@example.com',
+  authEnabled:
+    (process.env.AUTH_ENABLED?.trim().toLowerCase() || 'false') === 'true',
+  jwtSecret:
+    process.env.JWT_SECRET?.trim() || process.env.AUTH_JWT_SECRET?.trim(),
+  jwtIssuer: process.env.JWT_ISSUER?.trim(),
+  jwtAudience: process.env.JWT_AUDIENCE?.trim(),
 };
