@@ -127,6 +127,12 @@ export function useWorkflowApi() {
     return data.result;
   };
 
+  const getHealth = async () => {
+    const response = await fetch('http://localhost:3000/health');
+    if (!response.ok) throw new Error('Health check failed');
+    return response.json();
+  };
+
   return {
     createWorkflow,
     listWorkflows,
@@ -143,5 +149,6 @@ export function useWorkflowApi() {
     updateApprovalDecision,
     analyzeAiDecision,
     retryAiDecision,
+    getHealth,
   };
 }

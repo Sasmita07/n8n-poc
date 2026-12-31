@@ -185,7 +185,11 @@ describe('Phase 5 authentication and RBAC', () => {
     process.env.AUTH_ENABLED = 'true';
     process.env.JWT_SECRET = 'phase-5-test-secret';
 
-    const adminToken = signJwt({ sub: 'admin', email: 'admin@example.com', role: 'admin' });
+    const adminToken = signJwt({
+      sub: 'admin',
+      email: 'admin@example.com',
+      role: 'admin',
+    });
     const invite = await app.request('/api/v1/auth/users/invite', {
       method: 'POST',
       headers: {
