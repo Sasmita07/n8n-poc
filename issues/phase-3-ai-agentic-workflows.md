@@ -24,7 +24,7 @@ Add server-side AI-assisted triage to the existing n8n orchestration and Phase 2
 - The dashboard can create a Phase 2 approval from the recommendation; all results set `humanReviewRequired: true`
 - Failed n8n delivery can be retried without another model call; successful events are not dispatched twice
 - AI credentials are never sent to or stored in the browser
-- AI decision state is tracked in memory without persisting the original request in the AI-decision record
+- AI decision state and retry event are stored in the configured gateway backend without persisting the original request in the AI-decision record
 - OpenAPI schemas describe the new endpoints and are served through the existing Swagger UI
 
 ## Notes

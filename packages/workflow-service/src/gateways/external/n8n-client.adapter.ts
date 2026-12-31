@@ -31,6 +31,21 @@ function getN8nErrorMessage(error: any, fallback: string) {
   return fallback;
 }
 
+function normalizeN8nApiError(error: any, operation: string) {
+  const status = error?.response?.status;
+  if (status === 401) {
+    return new Error(
+      `n8n API authentication failed during ${operation}. Create a Public API key in n8n and set the same value as N8N_API_KEY in the workflow-service environment.`,
+    );
+  }
+  if (status === 403) {
+    return new Error(
+      `n8n denied permission for ${operation}. Check the Public API key scopes in n8n.`,
+    );
+  }
+  return error;
+}
+
 export async function createN8nWorkflow(workflowPayload: any) {
   const url = `${envConfig.n8nUrl}/api/v1/workflows`;
 
@@ -54,7 +69,7 @@ export async function createN8nWorkflow(workflowPayload: any) {
     }
 
     if (status === 401) {
-      throw new Error(`n8n authentication failed: ${message}`);
+      throw normalizeN8nApiError(error, 'workflow creation');
     }
 
     throw error;
@@ -77,6 +92,10 @@ export async function activateN8nWorkflow(workflowId: string, data: any) {
 
     if (status === 404) {
       throw new Error(`Workflow ${workflowId} not found in n8n`);
+    }
+
+    if (status === 401 || status === 403) {
+      throw normalizeN8nApiError(error, 'workflow activation');
     }
 
     if (status === 409) {
@@ -126,7 +145,7 @@ export async function getN8nWorkflowDetails(workflowId: string) {
     if (error.response?.status === 404) {
       throw new Error(`Workflow ${workflowId} not found in n8n`);
     }
-    throw error;
+    throw normalizeN8nApiError(error, 'workflow details request');
   }
 }
 
@@ -142,7 +161,7 @@ export async function listN8nWorkflows() {
     });
     return response.data;
   } catch (error: any) {
-    throw error;
+    throw normalizeN8nApiError(error, 'workflow list request');
   }
 }
 
@@ -151,11 +170,14 @@ export async function listN8nExecutions(limit = 100) {
 
   console.log(`Calling: ${url}`);
 
-  const response = await axios.get(url, {
-    headers: getN8nHeaders(),
-    params: { limit, includeData: false },
-    timeout: 30000,
-  });
-
-  return response.data;
+  try {
+    const response = await axios.get(url, {
+      headers: getN8nHeaders(),
+      params: { limit, includeData: false },
+      timeout: 30000,
+    });
+    return response.data;
+  } catch (error: any) {
+    throw normalizeN8nApiError(error, 'execution history request');
+  }
 }

@@ -1,10 +1,13 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { app } from '../src/app';
-import { setState, resetState } from '../src/gateways/db/automation-store.adapter';
+import {
+  setState,
+  resetState,
+} from '../src/gateways/db/automation-store.adapter';
 
 describe('States Domain Routes (/api/v1/states)', () => {
-  beforeEach(() => {
-    resetState();
+  beforeEach(async () => {
+    await resetState();
   });
 
   it('GET /api/v1/states - returns empty object initially', async () => {
@@ -17,7 +20,7 @@ describe('States Domain Routes (/api/v1/states)', () => {
   });
 
   it('GET /api/v1/states - returns recorded states dictionary', async () => {
-    setState('webhook:automation', { status: 'completed', logId: 1 });
+    await setState('webhook:automation', { status: 'completed', logId: 1 });
 
     const res = await app.request('/api/v1/states');
     expect(res.status).toBe(200);
@@ -29,7 +32,7 @@ describe('States Domain Routes (/api/v1/states)', () => {
   });
 
   it('GET /api/v1/states/:type/:id - retrieves state by type and id', async () => {
-    setState('webhook:my-trigger', { status: 'running', logId: 42 });
+    await setState('webhook:my-trigger', { status: 'running', logId: 42 });
 
     const res = await app.request('/api/v1/states/webhook/my-trigger');
     expect(res.status).toBe(200);

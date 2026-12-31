@@ -2,7 +2,7 @@
 
 ## Status
 
-🟡 **LOCAL DEVELOPMENT ONLY** — Compose scaffolding starts n8n and the workflow service, but its n8n defaults disable authentication. Published ports are loopback-only. It is not a staging or production deployment; persistent production data services and hardened configuration remain unimplemented.
+🟡 **LOCAL DEVELOPMENT ONLY** — Compose scaffolding starts n8n, PostgreSQL, and the workflow service. Published ports are loopback-only, but the stack still uses development credentials and lacks production hardening. It is not a staging or production deployment.
 
 ## Summary
 

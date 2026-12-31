@@ -40,7 +40,7 @@ Dashboard ──POST create──> Workflow Service ──n8n REST API──> n8
                                         n8n execution
 
 Dashboard ──GET /api/v1/logs──> Workflow Service ──GET /api/v1/executions──> n8n
-Dashboard ──GET /api/v1/states──> Workflow Service in-memory state
+Dashboard ──GET /api/v1/states──> Workflow Service ──PostgreSQL or memory──> Gateway state
 ```
 
 ---
@@ -113,7 +113,7 @@ sequenceDiagram
        └─────────────┘         └─────────────┘
 ```
 
-The decision is terminal once dispatched. If n8n handoff fails, the decision remains recorded with `continuationStatus: failed`; the same decision can be retried from the dashboard. Downstream n8n actions should use `approvalId` for idempotency. If the request webhook succeeds but email delivery fails, the create call returns an error and there is no request/email retry control. Approval records are in-memory and include the request body; the unauthenticated `/api/v1/states` route exposes them.
+The decision is terminal once dispatched. If n8n handoff fails, the decision remains recorded with `continuationStatus: failed`; the same decision can be retried from the dashboard. Downstream n8n actions should use `approvalId` for idempotency. If the request webhook succeeds but email delivery fails, the create call returns an error and there is no request/email retry control. Approval records are stored in PostgreSQL when configured and include the request body; the unauthenticated `/api/v1/states` route exposes them.
 
 `canContinue` describes the recorded approval outcome; it does not itself block or release execution of the selected business workflow.
 
@@ -129,7 +129,7 @@ sequenceDiagram
     participant UI as Dashboard
     participant API as Workflow Service
     participant AI as Configured AI Provider
-    participant Store as In-memory State
+    participant Store as PostgreSQL or memory store
     participant N8N as n8n
     actor Approver
     Requester->>UI: Submit business request and policy context
@@ -155,4 +155,4 @@ The provider call is server-side; the API key is not sent to the browser. A fail
 
 ## Execution Logs and State
 
-`GET /api/v1/logs` asks n8n for up to 100 executions with execution data excluded; the UI polls this endpoint every three seconds. `GET /api/v1/states` is a different API backed by process memory and returns gateway state such as approvals and webhook status. Neither endpoint provides durable audit storage, and the log view is polling rather than push-based real-time streaming.
+`GET /api/v1/logs` asks n8n for up to 100 executions with execution data excluded; the UI polls this endpoint every three seconds. n8n remains the source of truth for execution history. `GET /api/v1/states` returns gateway state such as approvals and webhook status, stored in PostgreSQL when configured or process memory otherwise. The log view is polling rather than push-based real-time streaming.

@@ -206,7 +206,7 @@ The decision workflow is a new n8n execution triggered by the decision event; th
 4. Confirm the request appears as pending and the approver receives the email.
 5. Approve or reject from the dashboard; confirm the decision workflow execution in n8n and the updated handoff status in the dashboard.
 
-> Approval records are in-memory and the POC does not authenticate dashboard users or prove the approver's identity. Use test data only until durable storage and authentication/authorization are implemented.
+> Approval records use PostgreSQL when configured (or volatile memory mode for tests). The POC does not authenticate dashboard users or prove the approver's identity. Use test data only until authentication/authorization and production data policies are implemented.
 
 If the request webhook accepts an event but the email workflow fails, the approval record is marked failed and the create endpoint returns an error. There is no dedicated retry for this partial request/email failure; inspect n8n Executions and the approval state before retrying. Decision-webhook failures, by contrast, can be retried by repeating the same decision.
 
@@ -273,7 +273,7 @@ The same flow is available at `POST /api/v1/ai/decisions` and `POST /api/v1/ai/d
 }
 ```
 
-Decision retry data and status are kept in memory and disappear when the service restarts. This POC has no API authentication or durable database, and no provider-specific native Anthropic adapter. Approval creation copies the AI request/recommendation into the approval body, which is returned by the unauthenticated states endpoint. Avoid sending secrets or unnecessary personal data, and do not expose the service publicly.
+Decision retry data and status survive service restarts with PostgreSQL storage and are volatile in memory mode. This POC has no API authentication and no provider-specific native Anthropic adapter. Approval creation copies the AI request/recommendation into the approval body, which is returned by the unauthenticated states endpoint. Avoid sending secrets or unnecessary personal data, and do not expose the service publicly.
 
 ## What Gets Created
 

@@ -5,7 +5,7 @@ export async function getWorkflowUsecase(workflowId: string) {
   console.log(`📖 Fetching workflow details: ${workflowId}`);
 
   const result = await getN8nWorkflowDetails(workflowId);
-  storeWorkflow(workflowId, result);
+  await storeWorkflow(workflowId, result);
 
   return {
     success: true,

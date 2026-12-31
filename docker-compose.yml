@@ -1,12 +1,27 @@
 services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: n8n_poc
+      POSTGRES_USER: n8n_poc
+      POSTGRES_PASSWORD: n8n_poc_dev_only
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - workflow_service_storage:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U n8n_poc -d n8n_poc"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - n8n-network
+
   n8n:
     image: n8nio/n8n:latest
     ports:
       - "127.0.0.1:5678:5678"
     environment:
-      - N8N_BASIC_AUTH_ACTIVE=false
-      - N8N_API_DISABLE_AUTH=true
-      - N8N_API_KEY=dev-key
       - N8N_HOST=0.0.0.0
       - N8N_PROTOCOL=http
       - WEBHOOK_TUNNEL_URL=http://localhost:5678/
@@ -23,10 +38,15 @@ services:
       - ./packages/workflow-service/.env.development
     environment:
       - N8N_URL=http://n8n:5678
+      - STORAGE_DRIVER=postgres
+      - DATABASE_URL=postgres://n8n_poc:n8n_poc_dev_only@postgres:5432/n8n_poc
       - PORT=3000
       - NODE_ENV=development
     depends_on:
-      - n8n
+      n8n:
+        condition: service_started
+      postgres:
+        condition: service_healthy
     networks:
       - n8n-network
     volumes:
@@ -35,6 +55,7 @@ services:
 
 volumes:
   n8n_storage:
+  workflow_service_storage:
 
 networks:
   n8n-network:

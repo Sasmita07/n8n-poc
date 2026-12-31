@@ -1,7 +1,7 @@
 import { getAllStates } from '../../../gateways/db/automation-store.adapter';
 
-export function getStatesUsecase() {
-  const states = getAllStates();
+export async function getStatesUsecase() {
+  const states = await getAllStates();
 
   return {
     success: true,

@@ -6,9 +6,9 @@ import { resetState } from '../src/gateways/db/automation-store.adapter';
 vi.mock('axios');
 
 describe('Workflow REST API Routes (/api/v1/workflows)', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.clearAllMocks();
-    resetState();
+    await resetState();
   });
 
   it('POST /api/v1/workflows - creates a new workflow in n8n', async () => {
@@ -84,6 +84,19 @@ describe('Workflow REST API Routes (/api/v1/workflows)', () => {
     expect(data.success).toBe(true);
     expect(data.total).toBe(2);
     expect(data.result).toHaveLength(2);
+  });
+
+  it('GET /api/v1/workflows - explains rejected n8n API credentials', async () => {
+    vi.mocked(axios.get).mockRejectedValueOnce({ response: { status: 401 } });
+
+    const res = await app.request('/api/v1/workflows');
+
+    expect(res.status).toBe(500);
+    expect(await res.json()).toEqual({
+      success: false,
+      error:
+        'n8n API authentication failed during workflow list request. Create a Public API key in n8n and set the same value as N8N_API_KEY in the workflow-service environment.',
+    });
   });
 
   it('GET /api/v1/workflows - normalizes the paginated n8n workflow response', async () => {

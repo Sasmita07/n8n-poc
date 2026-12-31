@@ -14,7 +14,7 @@ export async function activateWorkflowUsecase(dto: ActivateWorkflowRequestDto) {
   try {
     const result = await activateN8nWorkflow(workflowId, data || {});
 
-    setState(`workflow:${workflowId}`, {
+    await setState(`workflow:${workflowId}`, {
       status: 'triggered',
       updatedAt: new Date(),
     });
@@ -25,7 +25,7 @@ export async function activateWorkflowUsecase(dto: ActivateWorkflowRequestDto) {
       result,
     };
   } catch (error: any) {
-    setState(`workflow:${workflowId}`, {
+    await setState(`workflow:${workflowId}`, {
       status: 'failed',
       error: error.message,
       updatedAt: new Date(),

@@ -40,7 +40,7 @@ export async function createApprovalUsecase(payload: CreateApprovalRequestDto) {
   };
 
   const stateKey = `approval:${approvalId}`;
-  setState(stateKey, {
+  await setState(stateKey, {
     ...approval,
     updatedAt: new Date(),
   });
@@ -59,7 +59,7 @@ export async function createApprovalUsecase(payload: CreateApprovalRequestDto) {
       createdAt: approval.createdAt,
     });
 
-    setState(stateKey, {
+    await setState(stateKey, {
       workflowStatus: 'started',
       updatedAt: new Date(),
     });
@@ -70,7 +70,7 @@ export async function createApprovalUsecase(payload: CreateApprovalRequestDto) {
       body: `${payload.body}\n\nApproval request ID: ${approvalId}`,
     });
 
-    setState(stateKey, {
+    await setState(stateKey, {
       notificationStatus: 'sent',
       updatedAt: new Date(),
     });
@@ -78,7 +78,7 @@ export async function createApprovalUsecase(payload: CreateApprovalRequestDto) {
     approval.notificationStatus = 'sent';
     approval.updatedAt = new Date().toISOString();
   } catch (error: any) {
-    setState(stateKey, {
+    await setState(stateKey, {
       status: 'failed',
       workflowStatus: 'failed',
       notificationStatus: 'failed',

@@ -1,7 +1,7 @@
 import { getState } from '../../../gateways/db/automation-store.adapter';
 
-export function getStateByIdUsecase(type: string, id: string) {
-  const status = getState(`${type}:${id}`);
+export async function getStateByIdUsecase(type: string, id: string) {
+  const status = await getState(`${type}:${id}`);
 
   return {
     type,

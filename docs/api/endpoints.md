@@ -10,7 +10,7 @@ The Gateway exposes RESTful endpoints (`/api/v1/`) for controlling workflows, in
 | GET      | `/docs`                            | Interactive Swagger UI Documentation                               |
 | GET      | `/doc`                             | OpenAPI 3.0 JSON Specification                                     |
 | GET      | `/api/v1/logs`                     | Retrieve up to 100 recent n8n executions (summary data)            |
-| GET      | `/api/v1/states`                   | Retrieve gateway's in-memory workflow, webhook, and approval state |
+| GET      | `/api/v1/states`                   | Retrieve gateway workflow, webhook, and approval state             |
 | GET      | `/api/v1/states/:type/:id`         | Get specific gateway state                                         |
 | POST     | `/api/v1/workflows`                | Create a new workflow                                              |
 | POST     | `/api/v1/workflows/:id/activate`   | Activate a workflow; does not execute it immediately               |
@@ -70,7 +70,7 @@ If the request webhook accepts the event but the subsequent email delivery fails
 
 Configure active n8n webhook workflows for `N8N_APPROVAL_REQUEST_WEBHOOK_PATH` and `N8N_APPROVAL_DECISION_WEBHOOK_PATH` (defaults: `approval-request` and `approval-decision`). The request event has `event: "approval.requested"` and the approval ID/request details. The decision event has `event: "approval.decision"`, the same approval ID, decision, approver, and optional reason. Use the decision event to branch to approved business actions or rejection handling. Use `approvalId` as an idempotency key for external side effects.
 
-These are separate n8n executions, not a suspended execution that resumes. Approval state is in-memory and is lost when the workflow service restarts. The service has no API authentication, and matching an email field alone does not establish approver identity. The email does not contain a decision link; use the dashboard to decide.
+These are separate n8n executions, not a suspended execution that resumes. Approval state persists across service restarts when PostgreSQL is configured, and is volatile in memory mode. The service has no API authentication, and matching an email field alone does not establish approver identity. The email does not contain a decision link; use the dashboard to decide.
 
 The approval state includes the request body. It is returned by the unauthenticated `/api/v1/states` endpoint, so do not include sensitive data or expose this POC publicly.
 
