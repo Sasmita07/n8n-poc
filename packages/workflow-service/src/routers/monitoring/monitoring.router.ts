@@ -6,6 +6,11 @@ import {
   setMonitoringPoller,
   subscribeMonitoring,
 } from '../../services/monitoring.service';
+import { getState, setState } from '../../gateways/db/automation-store.adapter';
+import {
+  dispatchNotification,
+  type NotificationSettings,
+} from '../../services/notification.service';
 
 export const monitoringRouter = new OpenAPIHono();
 
@@ -23,6 +28,39 @@ setMonitoringPoller(async () => {
     if (executionSnapshot !== lastExecutions) {
       lastExecutions = executionSnapshot;
       publishMonitoringEvent('executions', executions);
+
+      if (!notificationPollingInitialized) {
+        for (const log of executions.logs) {
+          const status = String(
+            log.status || (log.finished ? 'success' : ''),
+          ).toLowerCase();
+          if (
+            ![
+              'success',
+              'succeeded',
+              'completed',
+              'error',
+              'failed',
+              'crashed',
+              'canceled',
+              'cancelled',
+              'stopped',
+            ].includes(status)
+          )
+            continue;
+          const workflowId = String(log.workflowId || log.workflowName || '');
+          const executionId = String(
+            log.id ||
+              `${workflowId}:${log.startedAt || log.createdAt || ''}:${status}`,
+          );
+          notifiedExecutions.add(
+            `${executionId}:${status === 'success' || status === 'succeeded' || status === 'completed' ? 'workflow.completed' : 'workflow.failed'}`,
+          );
+        }
+        notificationPollingInitialized = true;
+      } else {
+        await dispatchTerminalExecutionNotifications(executions.logs);
+      }
     }
 
     const stateSnapshot = JSON.stringify(states.states);
@@ -129,3 +167,64 @@ monitoringRouter.openapi(monitoringEventsRoute, (c) => {
     },
   });
 });
+
+let notifiedExecutions = new Set<string>();
+let notificationPollingInitialized = false;
+
+async function dispatchTerminalExecutionNotifications(logs: any[]) {
+  for (const log of logs) {
+    const workflowId = String(log.workflowId || log.workflowName || '');
+    if (!workflowId) continue;
+
+    const status = String(
+      log.status || (log.finished ? 'success' : ''),
+    ).toLowerCase();
+    const event =
+      status === 'success' || status === 'succeeded' || status === 'completed'
+        ? 'workflow.completed'
+        : [
+              'error',
+              'failed',
+              'crashed',
+              'canceled',
+              'cancelled',
+              'stopped',
+            ].includes(status)
+          ? 'workflow.failed'
+          : null;
+    if (!event) continue;
+
+    const executionId = String(
+      log.id ||
+        `${workflowId}:${log.startedAt || log.createdAt || ''}:${status}`,
+    );
+    const notificationKey = `${executionId}:${event}`;
+    if (notifiedExecutions.has(notificationKey)) continue;
+
+    const settingsState = await getState(`notification:workflow:${workflowId}`);
+    if (settingsState.status === 'not_found') {
+      notifiedExecutions.add(notificationKey);
+      continue;
+    }
+
+    const settings = settingsState as unknown as NotificationSettings;
+    await dispatchNotification(settings, {
+      workflowId,
+      event,
+      title:
+        event === 'workflow.failed'
+          ? 'Workflow execution failed'
+          : 'Workflow execution completed',
+      message: `n8n execution ${executionId} finished with status ${status}.`,
+      timestamp: new Date().toISOString(),
+    });
+    notifiedExecutions.add(notificationKey);
+    await setState(`notification:last:${workflowId}`, {
+      workflowId,
+      event,
+      executionId,
+      status,
+      timestamp: new Date().toISOString(),
+    } as any);
+  }
+}

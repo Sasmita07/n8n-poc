@@ -34,9 +34,9 @@ The Execution Logs tab subscribes to `/api/v1/monitoring/events` using Server-Se
 
 The dashboard and API support recurring interval schedules, five-field cron expressions, delayed starts, listing, pause/resume, and delete/cancel operations backed by n8n workflows. Durable gateway dispatch tracking and production retry guarantees remain follow-up work.
 
-## Phase 9 — Notifications: Basic POC Implemented
+## Phase 9 — Notifications: POC Implemented
 
-Email is sent through an n8n Send Email workflow using a credential stored in n8n. Rich notification management and delivery recovery remain future work. See [Phase 9 issue](../../issues/phase-9-notifications.md).
+The dashboard and API support per-workflow Email, Slack, Microsoft Teams, and Discord settings, test dispatch, and completion/failure event policies. Delivery status is reported per channel; durable queues, provider retries, and background delivery are follow-up work.
 
 ## Phase 10 — Docker Deployment: Local POC Only
 

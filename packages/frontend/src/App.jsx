@@ -8,6 +8,7 @@ import { AuthDialog } from './components/AuthDialog';
 import { UserManagement } from './components/UserManagement';
 import { DashboardOverview } from './components/DashboardOverview';
 import { ScheduleManager } from './components/ScheduleManager';
+import { NotificationManager } from './components/NotificationManager';
 import { clearAuthSession, getAuthSession, getServerIdentity, saveAuthSession } from './lib/auth';
 
 const defaultTabForRole = (role, authenticationEnabled = false) => {
@@ -78,9 +79,9 @@ export default function App() {
 
     const allowedTabs =
       session.role === 'admin'
-        ? ['overview', 'create', 'list', 'logs', 'ai', 'approvals', 'users', 'schedules']
+        ? ['overview', 'create', 'list', 'logs', 'ai', 'approvals', 'users', 'schedules', 'notifications']
         : session.role === 'operator'
-          ? ['overview', 'create', 'list', 'logs', 'ai', 'approvals', 'schedules']
+          ? ['overview', 'create', 'list', 'logs', 'ai', 'approvals', 'schedules', 'notifications']
           : ['overview', 'logs', 'approvals'];
 
     if (!allowedTabs.includes(activeTab)) {
@@ -152,7 +153,7 @@ export default function App() {
         </div>
         <div className="flex items-center gap-2">
           <div className="badge badge-info py-3.5 px-3.5 font-extrabold text-[10px] uppercase tracking-wider">
-            📊 POC · Phase 7
+            📊 POC · Phase 9
           </div>
           {authenticationEnabled && (session ? (
             <button type="button" onClick={handleSignOut} className="btn btn-sm border-white/10 bg-white/5 text-slate-200">
@@ -177,6 +178,7 @@ export default function App() {
           {canReviewApprovals && <button className="btn btn-sm shrink-0" onClick={() => setActiveTab('approvals')}>Approvals</button>}
           {(!authenticationEnabled || ['admin', 'operator'].includes(role)) && <button className="btn btn-sm shrink-0" onClick={() => setActiveTab('ai')}>AI Review</button>}
           {role === 'admin' && <button className="btn btn-sm shrink-0" onClick={() => setActiveTab('users')}>Users</button>}
+          {canManageWorkflows && <button className="btn btn-sm shrink-0" onClick={() => setActiveTab('notifications')}>Notifications</button>}
         </nav>
 
         <div className="flex-1 flex flex-col overflow-hidden md:flex-row">
@@ -301,12 +303,13 @@ export default function App() {
             {activeTab === 'ai' && <AiAssistant />}
             {activeTab === 'users' && role === 'admin' && <UserManagement />}
             {activeTab === 'schedules' && <ScheduleManager />}
+            {activeTab === 'notifications' && <NotificationManager />}
           </main>
         </div>
       </div>
       {/* Footer branding */}
       <footer className="bg-[#11131f] border-t border-white/5 p-4 text-center text-xs text-slate-400">
-        <p>&copy; 2026 n8n Orchestrator Monorepo | Phase 6: Workflow dashboard, monitoring, approvals, and RBAC POC</p>
+        <p>&copy; 2026 n8n Orchestrator Monorepo | Phase 9: Scheduling and notification POC</p>
       </footer>
     </div>
   );
