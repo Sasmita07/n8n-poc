@@ -26,9 +26,9 @@ JWT and API-key authentication, OAuth-style bearer exchange, server-side RBAC, v
 
 The dashboard provides workflow setup/listing, execution summaries, AI Review, Approvals, username/password sign-in, initial-admin setup, and admin-controlled invitations. Production UX, refresh-token handling, error recovery, and durable history remain follow-up work. See [Phase 6 issue](../../issues/phase-6-dashboard.md).
 
-## Phase 7 — Real-Time Monitoring: Planned
+## Phase 7 — Real-Time Monitoring: POC Implemented
 
-The current Execution Logs tab polls n8n's executions API every three seconds; it is not push-based real-time monitoring. Add WebSockets or Server-Sent Events for live updates. See [Phase 7 issue](../../issues/phase-7-real-time-monitoring.md).
+The Execution Logs tab subscribes to `/api/v1/monitoring/events` using Server-Sent Events for live execution, gateway-state, health, and heartbeat updates. The service polls n8n's executions API every three seconds while subscribers are connected and pushes changed snapshots to clients; it is not native n8n webhook push integration. See [Phase 7 issue](../../issues/phase-7-real-time-monitoring.md).
 
 ## Phase 8 — Scheduling: Basic POC Implemented
 

@@ -129,7 +129,8 @@ Build real n8n workflows and integrate them into the Node.js orchestration layer
 
 4. **Execution Logs Tab**
    - Fetches execution summaries from n8n through `GET /api/v1/logs`
-   - Polls every 3 seconds; this is not push-based real-time monitoring
+   - Subscribes to `/api/v1/monitoring/events` for live execution and gateway-state updates
+   - The workflow service polls n8n every three seconds while subscribers are connected
    - Shows up to 100 recent executions without execution data (`includeData=false`)
    - Gateway approval/webhook state is separate and is available through `/api/v1/states`
 
@@ -187,8 +188,8 @@ The setup endpoint is idempotent. It reuses an existing active `send-email` work
 - [x] Human approval POC (see [Phase 2](./phase-2-human-in-the-loop-automation.md))
 - [x] Advisory AI triage with a human approval handoff (see [Phase 3](./phase-3-ai-agentic-workflows.md)); this does not generate workflows or authorize actions
 - [x] Persistent gateway state storage through PostgreSQL when configured (Phase 4)
-- Authentication and verified approver identity (Phase 5)
-- Push-based WebSocket/SSE monitoring (Phase 7)
+- [x] Authentication and verified approver identity (Phase 5)
+- [x] SSE monitoring (Phase 7)
 
 ## Related Documentation
 

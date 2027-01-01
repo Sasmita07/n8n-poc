@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useWorkflowApi } from '../hooks/useWorkflowApi';
+import { getAuthSession } from '../lib/auth';
 
 export function ExecutionLogs() {
   const [states, setStates] = useState([]);
@@ -34,8 +35,45 @@ export function ExecutionLogs() {
     fetchStates();
     if (!autoRefresh) return;
 
-    const interval = setInterval(fetchStates, 3000);
-    return () => clearInterval(interval);
+    const session = getAuthSession();
+    const params = new URLSearchParams();
+    if (session?.accessToken) params.set('access_token', session.accessToken);
+    else if (session?.apiKey) params.set('api_key', session.apiKey);
+
+    const query = params.toString();
+    const eventSource = new EventSource(
+      `http://localhost:3000/api/v1/monitoring/events${query ? `?${query}` : ''}`,
+    );
+
+    eventSource.addEventListener('executions', (event) => {
+      try {
+        const data = JSON.parse(event.data);
+        setStates(Array.isArray(data.logs) ? data.logs : []);
+        setError('');
+      } catch (err) {
+        console.error('Invalid monitoring execution event', err);
+      }
+    });
+
+    eventSource.addEventListener('states', (event) => {
+      try {
+        const data = JSON.parse(event.data);
+        const liveStates = Array.isArray(data.result)
+          ? data.result
+          : Object.values(data.states || {});
+        setStates((current) => {
+          const executions = current.filter((item) => item.workflowId || item.workflowName);
+          return [...executions, ...liveStates];
+        });
+      } catch (err) {
+        console.error('Invalid monitoring state event', err);
+      }
+    });
+
+    eventSource.onerror = () => setError('Live monitoring connection interrupted. Reconnecting…');
+    eventSource.onopen = () => setError('');
+
+    return () => eventSource.close();
   }, [autoRefresh]);
 
   const getStatusBadge = (status) => {
@@ -84,7 +122,7 @@ export function ExecutionLogs() {
               onClick={() => setAutoRefresh(!autoRefresh)}
               className={`btn btn-sm ${autoRefresh ? 'btn-success' : 'btn-outline'}`}
             >
-              {autoRefresh ? '🔴 Auto-refresh ON' : '⚪ Auto-refresh OFF'}
+              {autoRefresh ? '🟢 Live updates ON' : '⚪ Live updates OFF'}
             </button>
             <button onClick={fetchStates} className="btn btn-sm btn-outline" disabled={loading}>
               🔄

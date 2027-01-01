@@ -130,6 +130,8 @@ function extractApiKey(c: Context): string | undefined {
   if (xApiKey) return xApiKey;
   const n8nKey = c.req.header('x-n8n-api-key')?.trim();
   if (n8nKey) return n8nKey;
+  const queryApiKey = c.req.query('api_key')?.trim();
+  if (queryApiKey) return queryApiKey;
   const authorization = c.req.header('authorization')?.trim();
   if (!authorization) return undefined;
   if (/^ApiKey\s+/i.test(authorization))
@@ -197,9 +199,12 @@ export const authMiddleware: MiddlewareHandler = async (c, next) => {
   }
 
   const authorization = c.req.header('authorization')?.trim();
-  if (authorization && /^Bearer\s+/i.test(authorization)) {
-    const token = authorization.replace(/^Bearer\s+/i, '').trim();
-    const claims = verifyJwt(token);
+  const bearerToken =
+    authorization && /^Bearer\s+/i.test(authorization)
+      ? authorization.replace(/^Bearer\s+/i, '').trim()
+      : c.req.query('access_token')?.trim();
+  if (bearerToken) {
+    const claims = verifyJwt(bearerToken);
     if (claims) {
       const role = normalizeRole(claims.role);
       const subject = String(

@@ -56,7 +56,9 @@ The application acts as an orchestration layer between client applications and a
 ### Monitoring
 
 - Execution Logs fetch up to 100 recent n8n execution summaries (`includeData=false`) through the workflow service
-- The dashboard polls execution history every three seconds; it does not receive push-based live events
+- The dashboard subscribes to `/api/v1/monitoring/events` for Server-Sent Events: execution changes, gateway state changes, health, and heartbeats
+- The service polls n8n summaries every three seconds only while monitoring subscribers are connected
+- Manual execution-log refresh remains available
 - Persistent gateway workflow state, webhook logs, workflow metadata, and AI retry payloads when `STORAGE_DRIVER=postgres`
 - State endpoints (`GET /api/v1/states` & `GET /api/v1/states/:type/:id`) read gateway records, separately from n8n execution history
 - Health check endpoint
@@ -115,19 +117,20 @@ This Proof of Concept currently demonstrates:
 
 The workflow service exposes these primary route groups:
 
-| Route                  | Purpose                                                          |
-| ---------------------- | ---------------------------------------------------------------- |
-| `/api/v1/workflows`    | Create, list, retrieve, and activate n8n workflows               |
-| `/api/v1/setup/*`      | Create or reuse standard email, webhook, and scheduled workflows |
-| `/api/v1/emails`       | Send an email through n8n                                        |
-| `/api/v1/approvals`    | Create and resolve human approval requests                       |
-| `/api/v1/ai/decisions` | Generate an advisory recommendation and dispatch it to n8n       |
-| `/webhook/:path`       | Forward incoming events to n8n                                   |
-| `/api/v1/states`       | Read workflow, webhook, and approval state                       |
-| `/api/v1/logs`         | Read execution logs                                              |
-| `/health`              | Check service health                                             |
-| `/doc`                 | OpenAPI JSON specification                                       |
-| `/docs` and `/swagger` | Swagger UI                                                       |
+| Route                       | Purpose                                                          |
+| --------------------------- | ---------------------------------------------------------------- |
+| `/api/v1/workflows`         | Create, list, retrieve, and activate n8n workflows               |
+| `/api/v1/setup/*`           | Create or reuse standard email, webhook, and scheduled workflows |
+| `/api/v1/emails`            | Send an email through n8n                                        |
+| `/api/v1/approvals`         | Create and resolve human approval requests                       |
+| `/api/v1/ai/decisions`      | Generate an advisory recommendation and dispatch it to n8n       |
+| `/webhook/:path`            | Forward incoming events to n8n                                   |
+| `/api/v1/states`            | Read workflow, webhook, and approval state                       |
+| `/api/v1/logs`              | Read execution logs                                              |
+| `/health`                   | Check service health                                             |
+| `/doc`                      | OpenAPI JSON specification                                       |
+| `/docs` and `/swagger`      | Swagger UI                                                       |
+| `/api/v1/monitoring/events` | Stream live execution, state, and health SSE events              |
 
 ## Email Configuration
 

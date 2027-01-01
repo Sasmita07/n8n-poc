@@ -14,6 +14,7 @@ import { setupRouter } from './routers/setup/setup.router';
 import { approvalsRouter } from './routers/approvals/approvals.router';
 import { aiRouter } from './routers/ai/ai.router';
 import { authRouter } from './routers/auth/auth.router';
+import { monitoringRouter } from './routers/monitoring/monitoring.router';
 import { authMiddleware, rbacMiddleware } from './middlewares/auth.middleware';
 
 export const app = new OpenAPIHono();
@@ -46,6 +47,7 @@ app.route('/', approvalsRouter);
 app.route('/', aiRouter);
 app.route('/', setupRouter);
 app.route('/', authRouter);
+app.route('/', monitoringRouter);
 
 // OpenAPI Spec Endpoint
 app.doc('/doc', {

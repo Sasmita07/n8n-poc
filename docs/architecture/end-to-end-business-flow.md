@@ -84,7 +84,7 @@ The configured n8n decision workflow should branch to a safe test action. Only a
 
 - In **Approvals**, confirm the request status, notification status, continuation status, and workflow association.
 - In n8n **Executions**, confirm the request, email, and decision executions and inspect the decision branch.
-- In **Execution Logs**, confirm recent n8n execution summaries appear. The UI polls `/api/v1/logs` every three seconds; the endpoint returns up to 100 executions without execution data.
+- In **Execution Logs**, confirm recent n8n execution summaries appear. The dashboard subscribes to `/api/v1/monitoring/events`; the service polls n8n summaries every three seconds while connected and pushes changes to the UI. The endpoint remains available as a manual fallback, and returns up to 100 executions without execution data.
 
 ## Event handoff overview
 

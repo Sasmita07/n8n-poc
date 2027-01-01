@@ -151,7 +151,7 @@ export default function App() {
         </div>
         <div className="flex items-center gap-2">
           <div className="badge badge-info py-3.5 px-3.5 font-extrabold text-[10px] uppercase tracking-wider">
-            📊 POC · Phase 6
+            📊 POC · Phase 7
           </div>
           {authenticationEnabled && (session ? (
             <button type="button" onClick={handleSignOut} className="btn btn-sm border-white/10 bg-white/5 text-slate-200">

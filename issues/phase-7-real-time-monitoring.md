@@ -2,7 +2,7 @@
 
 ## Status
 
-⏭️ **PLANNED** — The dashboard currently polls up to 100 n8n execution summaries every three seconds. WebSocket/SSE push updates and system-health streaming are not implemented.
+✅ **POC IMPLEMENTED** — The dashboard subscribes to `/api/v1/monitoring/events` over Server-Sent Events. The workflow service polls n8n execution summaries every three seconds while subscribers are connected and broadcasts changed execution, gateway-state, health, and heartbeat events.
 
 ## Summary
 
@@ -22,4 +22,4 @@ Add real-time monitoring capabilities for workflow execution and system health.
 
 ## Notes
 
-This phase is intended to add instant visibility into running workflows; current polling is documented in [Execution Logs and State](../docs/architecture/flow-diagrams.md#execution-logs-and-state).
+This phase provides live visibility through SSE. The gateway still polls n8n for summaries, so this is browser push over an SSE channel rather than native n8n push callbacks. The manual refresh and `/api/v1/logs` fallback remain available. See [Execution Logs and State](../docs/architecture/flow-diagrams.md#execution-logs-and-state).

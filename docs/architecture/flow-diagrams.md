@@ -40,6 +40,7 @@ Dashboard ──POST create──> Workflow Service ──n8n REST API──> n8
                                         n8n execution
 
 Dashboard ──GET /api/v1/logs──> Workflow Service ──GET /api/v1/executions──> n8n
+Dashboard ──SSE /api/v1/monitoring/events──> Workflow Service ──poll or state change──> Live update
 Dashboard ──GET /api/v1/states──> Workflow Service ──PostgreSQL or memory──> Gateway state
 ```
 
@@ -155,4 +156,4 @@ The provider call is server-side; the API key is not sent to the browser. A fail
 
 ## Execution Logs and State
 
-`GET /api/v1/logs` asks n8n for up to 100 executions with execution data excluded; the UI polls this endpoint every three seconds. n8n remains the source of truth for execution history. `GET /api/v1/states` returns gateway state such as approvals and webhook status, stored in PostgreSQL when configured or process memory otherwise. The log view is polling rather than push-based real-time streaming.
+`GET /api/v1/logs` remains available for retrieving up to 100 recent executions with execution data excluded. The dashboard also subscribes to `GET /api/v1/monitoring/events` using Server-Sent Events for live `executions`, `states`, `health`, and `heartbeat` events. The service polls n8n execution summaries every three seconds while subscribers are connected and pushes changes to connected clients. `GET /api/v1/states` returns gateway state such as approvals and webhook status from PostgreSQL when configured or process memory otherwise. n8n remains the source of truth for execution history.
