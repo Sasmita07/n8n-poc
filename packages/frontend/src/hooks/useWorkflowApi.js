@@ -164,6 +164,23 @@ export function useWorkflowApi() {
       method: 'DELETE',
     });
 
+  const getNotificationSettings = async (workflowId) =>
+    request(`/notifications/settings/${encodeURIComponent(workflowId)}`);
+  const saveNotificationSettings = async (workflowId, settings) =>
+    request(`/notifications/settings/${encodeURIComponent(workflowId)}`, {
+      method: 'PUT',
+      body: JSON.stringify(settings),
+    });
+  const testNotifications = async (workflowId) =>
+    request(`/notifications/settings/${encodeURIComponent(workflowId)}/test`, {
+      method: 'POST',
+    });
+  const dispatchNotificationEvent = async (event) =>
+    request('/notifications/events', {
+      method: 'POST',
+      body: JSON.stringify(event),
+    });
+
   return {
     createWorkflow,
     listWorkflows,
@@ -186,5 +203,9 @@ export function useWorkflowApi() {
     pauseSchedule,
     resumeSchedule,
     deleteSchedule,
+    getNotificationSettings,
+    saveNotificationSettings,
+    testNotifications,
+    dispatchNotificationEvent,
   };
 }

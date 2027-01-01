@@ -38,6 +38,7 @@ npm run setup -w workflow-service
 - `/api/v1/monitoring/events` — stream live execution, state, health, and heartbeat SSE events.
 - `/api/v1/schedules` — create, list, pause, resume, and delete interval, cron, or delayed schedules.
 - `/api/v1/states` — read gateway state held in process memory.
+- `/api/v1/notifications/*` — configure and dispatch Email, Slack, Teams, and Discord workflow notifications.
 
 See the [end-to-end flow guide](../../docs/architecture/end-to-end-business-flow.md) for the UI/API/n8n sequence and known limitations.
 

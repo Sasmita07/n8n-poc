@@ -68,3 +68,5 @@ The dashboard's setup actions create standard starter workflows. Before testing 
 **Real-time monitoring:** the Execution Logs view uses `GET /api/v1/monitoring/events` to receive Server-Sent Events for execution, gateway-state, health, and heartbeat updates. The workflow service polls n8n summaries every three seconds while subscribers are connected and pushes changes to the dashboard. Manual refresh remains available.
 
 **Scheduling:** the dashboard and API support recurring interval, cron, and delayed-start schedules, plus pause, resume, and delete operations. These schedules are implemented as active n8n workflows.
+
+**Notifications:** the dashboard and API support per-workflow Email, Slack, Microsoft Teams, and Discord settings, plus test, completion, and failure events. Delivery is synchronous and failures are reported per channel; durable retry queues are not included.
