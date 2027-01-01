@@ -232,7 +232,36 @@ export async function createWebhookWorkflow(
 export async function createScheduledWorkflow(
   name: string = 'scheduled-workflow',
   scheduleInterval: number = 15,
+  scheduleMode: 'interval' | 'cron' | 'delayed' = 'interval',
+  cronExpression?: string,
+  startsAt?: string,
 ) {
+  const normalizedInterval = Math.max(
+    1,
+    Math.min(10080, Number(scheduleInterval) || 15),
+  );
+  let scheduleRule: Record<string, unknown>;
+
+  if (scheduleMode === 'cron' && cronExpression) {
+    scheduleRule = { interval: [{ field: 'cronExpression', cronExpression }] };
+  } else if (scheduleMode === 'delayed' && startsAt) {
+    const date = new Date(startsAt);
+    if (Number.isNaN(date.getTime()))
+      throw new Error('startsAt must be a valid ISO date-time');
+    scheduleRule = {
+      interval: [
+        {
+          field: 'cronExpression',
+          cronExpression: `${date.getUTCMinutes()} ${date.getUTCHours()} ${date.getUTCDate()} ${date.getUTCMonth() + 1} *`,
+        },
+      ],
+    };
+  } else {
+    scheduleRule = {
+      interval: [{ field: 'minutes', minutesInterval: normalizedInterval }],
+    };
+  }
+
   const scheduledWorkflowPayload = removeActiveFlag({
     name,
     active: true,
@@ -244,14 +273,7 @@ export async function createScheduledWorkflow(
         typeVersion: 1,
         position: [250, 300],
         parameters: {
-          rule: {
-            interval: [
-              {
-                field: 'minutes',
-                minutesInterval: scheduleInterval,
-              },
-            ],
-          },
+          rule: scheduleRule,
         },
       },
       {

@@ -7,6 +7,7 @@ import { AiAssistant } from './components/AiAssistant';
 import { AuthDialog } from './components/AuthDialog';
 import { UserManagement } from './components/UserManagement';
 import { DashboardOverview } from './components/DashboardOverview';
+import { ScheduleManager } from './components/ScheduleManager';
 import { clearAuthSession, getAuthSession, getServerIdentity, saveAuthSession } from './lib/auth';
 
 const defaultTabForRole = (role, authenticationEnabled = false) => {
@@ -77,9 +78,9 @@ export default function App() {
 
     const allowedTabs =
       session.role === 'admin'
-        ? ['overview', 'create', 'list', 'logs', 'ai', 'approvals', 'users']
+        ? ['overview', 'create', 'list', 'logs', 'ai', 'approvals', 'users', 'schedules']
         : session.role === 'operator'
-          ? ['overview', 'create', 'list', 'logs', 'ai', 'approvals']
+          ? ['overview', 'create', 'list', 'logs', 'ai', 'approvals', 'schedules']
           : ['overview', 'logs', 'approvals'];
 
     if (!allowedTabs.includes(activeTab)) {
@@ -171,6 +172,7 @@ export default function App() {
           <button className="btn btn-sm shrink-0" onClick={() => setActiveTab('overview')}>Overview</button>
           {canManageWorkflows && <button className="btn btn-sm shrink-0" onClick={() => setActiveTab('create')}>Create</button>}
           {canManageWorkflows && <button className="btn btn-sm shrink-0" onClick={() => setActiveTab('list')}>Workflows</button>}
+          {canManageWorkflows && <button className="btn btn-sm shrink-0" onClick={() => setActiveTab('schedules')}>Schedules</button>}
           {canViewLogs && <button className="btn btn-sm shrink-0" onClick={() => setActiveTab('logs')}>Logs</button>}
           {canReviewApprovals && <button className="btn btn-sm shrink-0" onClick={() => setActiveTab('approvals')}>Approvals</button>}
           {(!authenticationEnabled || ['admin', 'operator'].includes(role)) && <button className="btn btn-sm shrink-0" onClick={() => setActiveTab('ai')}>AI Review</button>}
@@ -214,6 +216,17 @@ export default function App() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16m-7 6h7" />
                 </svg>
                 My Workflows
+              </button>}
+              {canManageWorkflows && <button
+                onClick={() => setActiveTab('schedules')}
+                className={`flex items-center gap-3 w-full p-2 rounded-md transition-all duration-200 ${
+                  activeTab === 'schedules' ? 'bg-white/10 text-white' : 'text-slate-400 hover:bg-white/5'
+                }`}
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 4h2a2 2 0 012 2v2m-4-4v2a2 2 0 01-2 2H8a2 2 0 01-2-2V6a2 2 0 012-2h2m8 8h2a2 2 0 012 2v2m-4-4v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2m8 0a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2m8 0a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2" />
+                </svg>
+                Schedules
               </button>}
               <div className="text-xs font-semibold text-slate-400 uppercase mt-4 mb-2">Approvals</div>
               <button
@@ -287,6 +300,7 @@ export default function App() {
             )}
             {activeTab === 'ai' && <AiAssistant />}
             {activeTab === 'users' && role === 'admin' && <UserManagement />}
+            {activeTab === 'schedules' && <ScheduleManager />}
           </main>
         </div>
       </div>

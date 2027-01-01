@@ -110,6 +110,37 @@ export async function activateN8nWorkflow(workflowId: string, data: any) {
   }
 }
 
+export async function deactivateN8nWorkflow(workflowId: string) {
+  const url = `${envConfig.n8nUrl}/api/v1/workflows/${workflowId}/deactivate`;
+  const response = await axios.post(
+    url,
+    {},
+    {
+      headers: getN8nHeaders(),
+      timeout: 30000,
+    },
+  );
+  return response.data;
+}
+
+export async function updateN8nWorkflow(workflowId: string, data: any) {
+  const url = `${envConfig.n8nUrl}/api/v1/workflows/${workflowId}`;
+  const response = await axios.patch(url, data, {
+    headers: getN8nHeaders(),
+    timeout: 30000,
+  });
+  return response.data;
+}
+
+export async function deleteN8nWorkflow(workflowId: string) {
+  const url = `${envConfig.n8nUrl}/api/v1/workflows/${workflowId}`;
+  const response = await axios.delete(url, {
+    headers: getN8nHeaders(),
+    timeout: 30000,
+  });
+  return response.data;
+}
+
 export async function triggerN8nWebhook(
   path: string,
   method: string = 'GET',

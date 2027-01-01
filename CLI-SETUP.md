@@ -279,3 +279,9 @@ Go to `http://localhost:5173` and try sending an email!
 - Verify n8n is running: `docker-compose ps`
 - Check workflow was created: `curl http://localhost:3000/api/v1/workflows`
 - Review logs: `npm run dev` (output in terminal)
+
+---
+
+## Schedule Management API
+
+Schedules can also use interval, cron, or delayed configuration through `POST /api/v1/schedules`. Use the dashboard **Schedules** tab to list, pause, resume, or delete managed schedules.

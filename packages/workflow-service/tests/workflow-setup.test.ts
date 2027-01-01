@@ -1,12 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import axios from 'axios';
 import { app } from '../src/app';
+import { resetState } from '../src/gateways/db/automation-store.adapter';
 
 vi.mock('axios');
 
 describe('Workflow setup endpoints', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.clearAllMocks();
+    await resetState();
   });
 
   it('creates and activates a webhook-triggered workflow', async () => {
@@ -92,5 +94,33 @@ describe('Workflow setup endpoints', () => {
       expect.anything(),
       expect.anything(),
     );
+  });
+
+  it('creates and tracks a cron schedule', async () => {
+    vi.mocked(axios.post)
+      .mockResolvedValueOnce({
+        data: { id: 'wf-cron-1', name: 'weekday-report' },
+      })
+      .mockResolvedValueOnce({ data: { id: 'wf-cron-1', active: true } });
+
+    const response = await app.request('/api/v1/schedules', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: 'weekday-report',
+        mode: 'cron',
+        cronExpression: '0 9 * * 1-5',
+      }),
+    });
+
+    expect(response.status).toBe(200);
+    const created = await response.json();
+    expect(created.schedule.workflowId).toBe('wf-cron-1');
+    expect(created.schedule.mode).toBe('cron');
+
+    const listResponse = await app.request('/api/v1/schedules');
+    expect(listResponse.status).toBe(200);
+    const list = await listResponse.json();
+    expect(list.schedules).toHaveLength(1);
   });
 });

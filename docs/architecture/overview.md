@@ -27,6 +27,8 @@ The application acts as an orchestration layer between client applications and a
 
 - Create workflows with `n8n-nodes-base.scheduleTrigger`
 - Support conditional branching through arbitrary n8n node definitions and connection graphs
+- Create recurring interval schedules, cron expressions, and delayed-start schedules
+- Track schedules and support pause, resume, and delete/cancel operations through n8n workflows
 
 ### Webhook Automation
 
