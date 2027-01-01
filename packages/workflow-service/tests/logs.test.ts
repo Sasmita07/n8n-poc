@@ -41,4 +41,26 @@ describe('Logs Domain Routes (/api/v1/logs)', () => {
       }),
     );
   });
+
+  it('GET /doc - includes the monitoring SSE endpoint', async () => {
+    const res = await app.request('/doc');
+    expect(res.status).toBe(200);
+
+    const data = await res.json();
+    expect(data.paths['/api/v1/monitoring/events']).toBeDefined();
+    expect(data.paths['/api/v1/monitoring/events'].get.tags).toContain(
+      'Monitoring',
+    );
+  });
+
+  it('GET /api/v1/monitoring/events - returns a server-sent event stream', async () => {
+    vi.mocked(axios.get).mockResolvedValueOnce({
+      data: { data: [], nextCursor: null },
+    });
+
+    const res = await app.request('/api/v1/monitoring/events');
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toContain('text/event-stream');
+    expect(res.headers.get('cache-control')).toContain('no-cache');
+  });
 });

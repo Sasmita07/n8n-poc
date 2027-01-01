@@ -10,6 +10,7 @@ The Gateway exposes RESTful endpoints (`/api/v1/`) for controlling workflows, in
 | GET      | `/docs`                            | Interactive Swagger UI Documentation                               |
 | GET      | `/doc`                             | OpenAPI 3.0 JSON Specification                                     |
 | GET      | `/api/v1/logs`                     | Retrieve up to 100 recent n8n executions (summary data)            |
+| GET      | `/api/v1/monitoring/events`        | Stream live execution, gateway-state, and system-health SSE events |
 | GET      | `/api/v1/states`                   | Retrieve gateway workflow, webhook, and approval state             |
 | GET      | `/api/v1/states/:type/:id`         | Get specific gateway state                                         |
 | POST     | `/api/v1/workflows`                | Create a new workflow                                              |
@@ -96,3 +97,9 @@ The result contains `recommendation` (`approve`, `reject`, or `needs_review`), `
 Use the recommendation only to route advisory n8n branches or prepare a human review. It does not approve the Phase 2 request or authorize external side effects. Keep business-changing HTTP/database nodes behind the Phase 2 approval decision. Treat prompts and outputs as untrusted, constrain node credentials in n8n, and avoid sending secrets or unnecessary personal information. Set `AUTH_ENABLED=true` for protected API and RBAC behavior.
 
 For a complete sample case and expected checkpoints, see [End-to-End Business Flow](../architecture/end-to-end-business-flow.md).
+
+## Real-Time Monitoring Stream
+
+Connect to `GET /api/v1/monitoring/events` to receive Server-Sent Events. Event types include `connected`, `executions`, `states`, `health`, and `heartbeat`. The dashboard listens to the stream and retains manual refresh as a fallback.
+
+The server polls n8n execution summaries every three seconds while monitoring subscribers are connected. SSE provides push delivery to browser clients; it is not native n8n execution callbacks. When authentication is enabled, pass `access_token` or `api_key` as a query parameter because `EventSource` cannot set arbitrary authorization headers.

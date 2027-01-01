@@ -50,6 +50,9 @@ async function startServer() {
       console.log('');
       console.log('GET      /health');
       console.log('         Health check');
+      console.log('');
+      console.log('GET      /api/v1/monitoring/events');
+      console.log('         Server-Sent Events monitoring stream');
       console.log('=======================================');
     },
   );

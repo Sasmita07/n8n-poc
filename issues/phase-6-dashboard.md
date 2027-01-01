@@ -22,4 +22,4 @@ Build a dashboard for monitoring workflows, executions, and system health.
 
 ## Notes
 
-This phase delivers a user-facing POC interface for visibility and control. The logs view polls n8n's executions endpoint; it does not provide push-based real-time updates. See the [End-to-End Business Flow](../docs/architecture/end-to-end-business-flow.md).
+This phase delivers a user-facing POC interface for visibility and control. The dashboard initially used polling for execution summaries; Phase 7 adds SSE live monitoring on `/api/v1/monitoring/events` while retaining manual refresh. See the [End-to-End Business Flow](../docs/architecture/end-to-end-business-flow.md).
