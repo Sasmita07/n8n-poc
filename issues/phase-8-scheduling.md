@@ -2,7 +2,7 @@
 
 ## Status
 
-🟡 **BASIC POC IMPLEMENTED** — The dashboard/setup API can create a recurring n8n Schedule Trigger with an interval. One-time delayed jobs, advanced cron management, and durable schedule administration are not implemented.
+🟡 **POC IMPLEMENTED** — The dashboard and API support recurring intervals, five-field cron expressions, delayed starts, schedule listing, pause/resume, and delete/cancel. Scheduled jobs remain n8n workflows; durable gateway scheduling and production retry/dispatch guarantees are follow-up work.
 
 ## Summary
 
@@ -22,4 +22,4 @@ Enable scheduled workflow execution and recurring automation.
 
 ## Notes
 
-Scheduling is essential for time-based automation and repeated tasks. The existing setup creates a basic recurring workflow; see [Workflow Setup via API](../docs/setup/workflow-setup-api.md#setup-scheduled-workflow).
+Scheduling is implemented with n8n Schedule Trigger workflows: recurring intervals, five-field cron expressions, delayed starts, and dashboard/API pause, resume, list, and delete operations. Durable gateway dispatch tracking and production retry guarantees remain follow-up work.

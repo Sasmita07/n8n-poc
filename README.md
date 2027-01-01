@@ -66,3 +66,5 @@ The dashboard's setup actions create standard starter workflows. Before testing 
 **Authentication:** with `AUTH_ENABLED=true`, open the dashboard and complete **Initial setup** to create the first `admin` account. Public sign-up is disabled; the admin invites users from the **Users** tab and assigns `admin`, `operator`, `approver`, or `viewer`. JWT sessions and server-side RBAC protect API operations.
 
 **Real-time monitoring:** the Execution Logs view uses `GET /api/v1/monitoring/events` to receive Server-Sent Events for execution, gateway-state, health, and heartbeat updates. The workflow service polls n8n summaries every three seconds while subscribers are connected and pushes changes to the dashboard. Manual refresh remains available.
+
+**Scheduling:** the dashboard and API support recurring interval, cron, and delayed-start schedules, plus pause, resume, and delete operations. These schedules are implemented as active n8n workflows.

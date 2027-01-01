@@ -30,9 +30,9 @@ The dashboard provides workflow setup/listing, execution summaries, AI Review, A
 
 The Execution Logs tab subscribes to `/api/v1/monitoring/events` using Server-Sent Events for live execution, gateway-state, health, and heartbeat updates. The service polls n8n's executions API every three seconds while subscribers are connected and pushes changed snapshots to clients; it is not native n8n webhook push integration. See [Phase 7 issue](../../issues/phase-7-real-time-monitoring.md).
 
-## Phase 8 — Scheduling: Basic POC Implemented
+## Phase 8 — Scheduling: POC Implemented
 
-The app creates a basic n8n schedule-trigger workflow. Advanced schedule management and production scheduling guarantees remain future work. See [Phase 8 issue](../../issues/phase-8-scheduling.md).
+The dashboard and API support recurring interval schedules, five-field cron expressions, delayed starts, listing, pause/resume, and delete/cancel operations backed by n8n workflows. Durable gateway dispatch tracking and production retry guarantees remain follow-up work.
 
 ## Phase 9 — Notifications: Basic POC Implemented
 

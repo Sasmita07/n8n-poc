@@ -125,6 +125,18 @@ const setupScheduledRoute = createRoute({
               example: 15,
               description: 'Schedule interval in minutes',
             }),
+            mode: z.enum(['interval', 'cron', 'delayed']).optional().openapi({
+              example: 'interval',
+              description: 'Schedule type',
+            }),
+            cronExpression: z.string().optional().openapi({
+              example: '0 9 * * 1-5',
+              description: 'Five-field cron expression',
+            }),
+            startsAt: z.string().optional().openapi({
+              example: '2027-01-02T09:00:00Z',
+              description: 'ISO date-time for a delayed schedule',
+            }),
           }),
         },
       },
@@ -157,11 +169,21 @@ const setupScheduledRoute = createRoute({
 
 setupRouter.openapi(setupScheduledRoute, async (c) => {
   try {
-    const { name, intervalMinutes } = (c.req.valid('json') || {}) as {
-      name?: string;
-      intervalMinutes?: number;
-    };
-    const result = await createScheduledWorkflow(name, intervalMinutes);
+    const { name, intervalMinutes, mode, cronExpression, startsAt } =
+      (c.req.valid('json') || {}) as {
+        name?: string;
+        intervalMinutes?: number;
+        mode?: 'interval' | 'cron' | 'delayed';
+        cronExpression?: string;
+        startsAt?: string;
+      };
+    const result = await createScheduledWorkflow(
+      name,
+      intervalMinutes,
+      mode,
+      cronExpression,
+      startsAt,
+    );
     return c.json(result, 200);
   } catch (error: any) {
     console.error('❌ Setup error:', error.message);

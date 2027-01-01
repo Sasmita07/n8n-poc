@@ -65,10 +65,22 @@ export function useWorkflowApi() {
       body: JSON.stringify({ name }),
     });
 
-  const setupScheduledWorkflow = async (name, intervalMinutes) =>
+  const setupScheduledWorkflow = async (
+    name,
+    intervalMinutes,
+    mode = 'interval',
+    cronExpression,
+    startsAt,
+  ) =>
     request('/setup/scheduled-workflow', {
       method: 'POST',
-      body: JSON.stringify({ name, intervalMinutes }),
+      body: JSON.stringify({
+        name,
+        intervalMinutes,
+        mode,
+        cronExpression,
+        startsAt,
+      }),
     });
 
   const sendEmail = async (emailData) =>
@@ -133,6 +145,25 @@ export function useWorkflowApi() {
     return response.json();
   };
 
+  const listSchedules = async () => request('/schedules');
+  const createSchedule = async (schedule) =>
+    request('/schedules', {
+      method: 'POST',
+      body: JSON.stringify(schedule),
+    });
+  const pauseSchedule = async (workflowId) =>
+    request(`/schedules/${encodeURIComponent(workflowId)}/pause`, {
+      method: 'POST',
+    });
+  const resumeSchedule = async (workflowId) =>
+    request(`/schedules/${encodeURIComponent(workflowId)}/resume`, {
+      method: 'POST',
+    });
+  const deleteSchedule = async (workflowId) =>
+    request(`/schedules/${encodeURIComponent(workflowId)}`, {
+      method: 'DELETE',
+    });
+
   return {
     createWorkflow,
     listWorkflows,
@@ -150,5 +181,10 @@ export function useWorkflowApi() {
     analyzeAiDecision,
     retryAiDecision,
     getHealth,
+    listSchedules,
+    createSchedule,
+    pauseSchedule,
+    resumeSchedule,
+    deleteSchedule,
   };
 }

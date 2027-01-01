@@ -8,11 +8,14 @@ This guide describes what the dashboard and workflow service currently do, what 
 flowchart TD
   A[Create and activate business workflow] --> B[Select workflow in Workflows]
   B --> C[Submit approval request]
-  C --> D[Store pending approval in service memory]
+  C --> D[Store pending approval in gateway state]
   C --> E[POST approval.requested to n8n]
   C --> F[Send notification via send-email workflow]
   E --> G[Approver reviews in dashboard]
   F --> G
+  S[Schedule Trigger] --> T[Scheduled n8n workflow]
+  T --> U[Optional approval or AI event handoff]
+  U --> C
   G --> H{Human decision}
   H -->|Approved| I[POST approved decision event]
   H -->|Rejected| J[POST rejected decision event]
@@ -42,6 +45,7 @@ The approval service posts to configured paths such as `approval-request`, `appr
 3. Set webhook paths to match the workflow service environment variables. Defaults are `approval-request`, `approval-decision`, and `ai-decision`.
 4. Configure an AI provider and its billing/usage access if testing AI Review. The provider key stays in the server environment, not the browser.
 5. In `approval-decision`, configure a Switch/IF node to branch on `{{$json.body.decision ?? $json.decision}}`. Use harmless test actions (such as Set nodes) until the flow is verified.
+6. Optionally create a schedule from the **Schedules** tab or `/api/v1/schedules`. Choose a recurring interval, a five-field cron expression, or an ISO date-time delayed start. The schedule is a separate active n8n workflow and does not itself grant approval or execute a business workflow automatically.
 
 The integration workflows above are separate from business workflows created in the dashboard. Setup endpoints for standard workflows are documented in [Workflow Setup via API](../setup/workflow-setup-api.md).
 
@@ -52,6 +56,8 @@ Use test data and a monitored email address. Do not connect this demonstration t
 ### 1. Create a business workflow
 
 In **Create Workflow**, create a webhook or scheduled business workflow such as `purchase-approval-demo`. Confirm that it is active in **Workflows**. These starter workflows have their own trigger and are not approval-gated.
+
+Alternatively, open **Schedules** and create a recurring interval, cron, or delayed schedule. The schedule creates or tracks an active n8n workflow with a `Schedule Trigger`. When the trigger fires, configure that n8n workflow to perform a safe preparation action or call a gateway webhook. For a purchase workflow, it can generate an AI review or approval-request event, but it must not place an order or perform another business-changing side effect before human approval.
 
 ### 2. Run AI Review (optional Phase 3 path)
 
@@ -85,6 +91,8 @@ The configured n8n decision workflow should branch to a safe test action. Only a
 - In **Approvals**, confirm the request status, notification status, continuation status, and workflow association.
 - In n8n **Executions**, confirm the request, email, and decision executions and inspect the decision branch.
 - In **Execution Logs**, confirm recent n8n execution summaries appear. The dashboard subscribes to `/api/v1/monitoring/events`; the service polls n8n summaries every three seconds while connected and pushes changes to the UI. The endpoint remains available as a manual fallback, and returns up to 100 executions without execution data.
+- In **Schedules**, confirm the schedule is active and verify pause/resume/delete behavior.
+- In n8n **Executions**, confirm the scheduled workflow fired at the interval, cron time, or delayed start and inspect its downstream branch.
 
 ## Event handoff overview
 
@@ -92,6 +100,7 @@ The configured n8n decision workflow should branch to a safe test action. Only a
 - `approval.decision` goes to `N8N_APPROVAL_DECISION_WEBHOOK_PATH`.
 - `ai.decision` goes to `N8N_AI_DECISION_WEBHOOK_PATH`.
 - Email is a separate POST to `/webhook/send-email`.
+- Schedule Trigger events originate in n8n and may call `/webhook/:path`, `/api/v1/approvals`, or `/api/v1/ai/decisions` only through configured n8n nodes.
 
 Request and decision events start separate n8n executions; they do not resume one suspended run. Use `approvalId` as an idempotency key for downstream side effects. AI events are advisory and must not perform business-changing actions before human approval.
 
@@ -103,5 +112,7 @@ Request and decision events start separate n8n executions; they do not resume on
 - A failed decision handoff remains recorded and can be retried by resubmitting the same decision. Downstream workflows should be idempotent because network failures can make delivery outcomes ambiguous.
 - The generated integration webhook workflows are starter receivers. Add and test the n8n branches/actions required by the business process.
 - The API key/usage for an external AI provider is separate from ChatGPT subscriptions. Local OpenAI-compatible servers may be used if configured to support the request format.
+- Scheduling is implemented through n8n Schedule Trigger workflows. The gateway tracks schedule metadata and pause/resume state, but does not provide durable missed-run recovery, distributed job leases, dead-letter handling, or automatic retry guarantees.
+- Delayed starts are represented as a one-time n8n cron date; they may still recur unless the configured workflow or schedule is removed. Production delayed jobs require explicit one-shot lifecycle handling.
 
 This is a demonstration POC, not a production approval or audit system. Durable storage, authenticated reviewer identity, authorization, secure secret management, and a true pause/resume orchestration design remain production requirements.

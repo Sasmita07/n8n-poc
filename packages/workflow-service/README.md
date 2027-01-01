@@ -35,6 +35,8 @@ npm run setup -w workflow-service
 - `/api/v1/approvals` — create and decide approval requests.
 - `/api/v1/ai/decisions` — get an advisory AI recommendation and dispatch to n8n.
 - `/api/v1/logs` — fetch up to 100 recent n8n execution summaries (n8n remains history source of truth).
+- `/api/v1/monitoring/events` — stream live execution, state, health, and heartbeat SSE events.
+- `/api/v1/schedules` — create, list, pause, resume, and delete interval, cron, or delayed schedules.
 - `/api/v1/states` — read gateway state held in process memory.
 
 See the [end-to-end flow guide](../../docs/architecture/end-to-end-business-flow.md) for the UI/API/n8n sequence and known limitations.

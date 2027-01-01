@@ -4,28 +4,33 @@ The Gateway exposes RESTful endpoints (`/api/v1/`) for controlling workflows, in
 
 ## Endpoints Summary
 
-| Method   | Endpoint                           | Description                                                        |
-| -------- | ---------------------------------- | ------------------------------------------------------------------ |
-| GET      | `/health`                          | Application health check                                           |
-| GET      | `/docs`                            | Interactive Swagger UI Documentation                               |
-| GET      | `/doc`                             | OpenAPI 3.0 JSON Specification                                     |
-| GET      | `/api/v1/logs`                     | Retrieve up to 100 recent n8n executions (summary data)            |
-| GET      | `/api/v1/monitoring/events`        | Stream live execution, gateway-state, and system-health SSE events |
-| GET      | `/api/v1/states`                   | Retrieve gateway workflow, webhook, and approval state             |
-| GET      | `/api/v1/states/:type/:id`         | Get specific gateway state                                         |
-| POST     | `/api/v1/workflows`                | Create a new workflow                                              |
-| POST     | `/api/v1/workflows/:id/activate`   | Activate a workflow; does not execute it immediately               |
-| GET      | `/api/v1/workflows`                | List workflows                                                     |
-| GET      | `/api/v1/workflows/:id`            | Retrieve workflow details                                          |
-| POST     | `/api/v1/setup/email-workflow`     | Create or reuse and activate the `send-email` integration workflow |
-| POST     | `/api/v1/setup/webhook-workflow`   | Create and activate a generic POST webhook workflow                |
-| POST     | `/api/v1/setup/scheduled-workflow` | Create and activate a scheduled workflow                           |
-| POST     | `/api/v1/approvals`                | Create a pending human approval request                            |
-| GET      | `/api/v1/approvals/:id`            | Retrieve approval state                                            |
-| POST     | `/api/v1/approvals/:id/decision`   | Record an approved or rejected decision                            |
-| POST     | `/api/v1/ai/decisions`             | Generate an advisory AI recommendation and dispatch it to n8n      |
-| POST     | `/api/v1/ai/decisions/:id/retry`   | Retry a failed n8n AI decision handoff without another model call  |
-| GET/POST | `/webhook/:path`                   | Dynamic webhook endpoint                                           |
+| Method   | Endpoint                               | Description                                                        |
+| -------- | -------------------------------------- | ------------------------------------------------------------------ |
+| GET      | `/health`                              | Application health check                                           |
+| GET      | `/docs`                                | Interactive Swagger UI Documentation                               |
+| GET      | `/doc`                                 | OpenAPI 3.0 JSON Specification                                     |
+| GET      | `/api/v1/logs`                         | Retrieve up to 100 recent n8n executions (summary data)            |
+| GET      | `/api/v1/monitoring/events`            | Stream live execution, gateway-state, and system-health SSE events |
+| GET      | `/api/v1/states`                       | Retrieve gateway workflow, webhook, and approval state             |
+| GET      | `/api/v1/states/:type/:id`             | Get specific gateway state                                         |
+| POST     | `/api/v1/workflows`                    | Create a new workflow                                              |
+| POST     | `/api/v1/workflows/:id/activate`       | Activate a workflow; does not execute it immediately               |
+| GET      | `/api/v1/workflows`                    | List workflows                                                     |
+| GET      | `/api/v1/workflows/:id`                | Retrieve workflow details                                          |
+| POST     | `/api/v1/setup/email-workflow`         | Create or reuse and activate the `send-email` integration workflow |
+| POST     | `/api/v1/setup/webhook-workflow`       | Create and activate a generic POST webhook workflow                |
+| POST     | `/api/v1/setup/scheduled-workflow`     | Create and activate a scheduled workflow                           |
+| POST     | `/api/v1/schedules`                    | Create and track interval, cron, or delayed schedules              |
+| GET      | `/api/v1/schedules`                    | List tracked schedules                                             |
+| POST     | `/api/v1/schedules/:workflowId/pause`  | Pause a scheduled n8n workflow                                     |
+| POST     | `/api/v1/schedules/:workflowId/resume` | Resume a scheduled n8n workflow                                    |
+| DELETE   | `/api/v1/schedules/:workflowId`        | Cancel and delete a scheduled n8n workflow                         |
+| POST     | `/api/v1/approvals`                    | Create a pending human approval request                            |
+| GET      | `/api/v1/approvals/:id`                | Retrieve approval state                                            |
+| POST     | `/api/v1/approvals/:id/decision`       | Record an approved or rejected decision                            |
+| POST     | `/api/v1/ai/decisions`                 | Generate an advisory AI recommendation and dispatch it to n8n      |
+| POST     | `/api/v1/ai/decisions/:id/retry`       | Retry a failed n8n AI decision handoff without another model call  |
+| GET/POST | `/webhook/:path`                       | Dynamic webhook endpoint                                           |
 
 There is no dedicated approval-list route in this POC. The dashboard builds the Approvals inbox by reading `/api/v1/states` and filtering keys with the `approval:` prefix.
 

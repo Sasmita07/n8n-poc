@@ -60,6 +60,16 @@ curl -X POST http://localhost:3000/api/v1/setup/scheduled-workflow \
 }
 ```
 
+For a recurring interval, send `intervalMinutes`. For a cron schedule, send `mode: "cron"` and a five-field `cronExpression`, for example `"0 9 * * 1-5"`. For a delayed start, send `mode: "delayed"` and an ISO `startsAt` date-time.
+
+```bash
+curl -X POST http://localhost:3000/api/v1/schedules \
+  -H "Content-Type: application/json" \
+  -d '{"name":"weekday-report","mode":"cron","cronExpression":"0 9 * * 1-5"}'
+```
+
+Managed schedules are available through `GET /api/v1/schedules`, `POST /api/v1/schedules/:workflowId/pause`, `POST /api/v1/schedules/:workflowId/resume`, and `DELETE /api/v1/schedules/:workflowId`.
+
 ---
 
 ## CLI Script
